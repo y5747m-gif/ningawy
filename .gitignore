@@ -24,3 +24,6 @@ Thumbs.db
 
 # ---- Local model drops (large binaries, fetched through tools/fetch-model.sh) ----
 app/src/main/assets/models/*.tflite
+
+# ---- Build outputs published as GitHub Release assets (never in git) ----
+dist/

@@ -64,7 +64,6 @@ data class FaresSettings(
 
     val safeSearchEnabled: Boolean = true,
     val autoUpdateBlocklists: Boolean = false,
-    val blockAdsTrackers: Boolean = false,
 
     val notificationsEnabled: Boolean = true,
     val historyRetentionDays: Int = 30,
@@ -74,9 +73,11 @@ data class FaresSettings(
     val protectedPackages: Set<String> = emptySet(),
     val pausedPackages: Set<String> = emptySet(),
 
-    /** Consent bookkeeping — the OS remains the source of truth and is re-checked. */
+    /**
+     * Consent bookkeeping only. The OS remains the source of truth and is
+     * re-checked on every health tick — this flag never gates a feature.
+     */
     val vpnConsentGranted: Boolean = false,
-    val screenCaptureConsentGranted: Boolean = false,
 ) {
     val explicitThreshold: Float
         get() = if (sensitivity == Sensitivity.CUSTOM) customExplicitThreshold else sensitivity.explicitThreshold

@@ -74,8 +74,6 @@ class ProtectionManager(private val container: AppContainer) {
     private val _snapshot = MutableStateFlow(ProtectionSnapshot())
     val snapshot: StateFlow<ProtectionSnapshot> = _snapshot.asStateFlow()
 
-    private val _events = MutableStateFlow<List<String>>(emptyList())
-
     init {
         scope.launch {
             // React to subsystem state changes without polling the UI.
@@ -267,10 +265,6 @@ class ProtectionManager(private val container: AppContainer) {
             blockedDomains = FaresVpnService.blockedCount.value,
             activePackage = ForegroundAppTracker.snapshot(),
         )
-    }
-
-    fun recordDiagnostic(message: String) {
-        _events.value = (_events.value + message).takeLast(50)
     }
 
     private companion object {

@@ -11,15 +11,15 @@ A native Android (Kotlin + Jetpack Compose) content-protection system that scree
 
 ## 1. Download / التحميل
 
-| Artifact | Where | Size |
+| Artifact | Where | Notes |
 |---|---|---|
-| `dist/fares-blur-debug.apk` | committed build (debug-signed, package `com.faresblur.app.debug`) | ~31 MB |
-| `dist/fares-blur-release.apk` | committed build, R8-minified (signed with the debug key until you configure a release keystore) | ~16 MB |
-| `dist/fares-blur-release.aab` | Play-ready bundle (same signing note) | ~10 MB |
+| `fares-blur-debug.apk` | **Releases** page (tag `v1.0.0`) or the `fares-blur-apk` Actions artifact | debug-signed, package `com.faresblur.app.debug` |
+| `fares-blur-release.apk` | same download | R8-minified, signed with the debug key until you configure a release keystore |
+| `fares-blur-release.aab` | same download | Play-ready bundle |
 
-Every push also produces the same three files as the `fares-blur-apk` GitHub Actions artifact, and a `v*` tag publishes them to a GitHub Release.
+Binaries are intentionally **not** committed to git (see `.gitignore`); they are built by CI from the tagged commit, so what you install always matches the source.
 
-Install the debug APK with `adb install -r dist/fares-blur-debug.apk` (or tap it on the phone).
+Install with `adb install -r fares-blur-debug.apk`, or copy the APK to the phone and tap it (allow "install unknown apps" for your file manager).
 
 Build it yourself in three commands:
 

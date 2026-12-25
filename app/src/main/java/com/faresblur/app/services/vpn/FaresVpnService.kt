@@ -373,5 +373,4 @@ class FaresVpnService : VpnService() {
         FLog.i("Vpn", "DNS tunnel stopped: $reason")
     }
 
-    val forwardedQueries: Long get() = forwarded.get()
 }
