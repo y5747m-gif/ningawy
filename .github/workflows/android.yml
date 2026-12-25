@@ -39,11 +39,30 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
-      - name: Unit tests (JVM)
-        run: gradle :app:testDebugUnitTest --stacktrace --no-daemon
+      - name: Compile, unit-test and assemble
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace --no-daemon 2>&1 | tee build.log
+          tail -n 5 build.log
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace --no-daemon
+      # The CI runner's log is not always retrievable from restricted networks,
+      # so diagnostics are echoed back into the repository as a commit comment.
+      - name: Report diagnostics
+        if: steps.build.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          { grep -E "^(e: |w: .*error)|error:|FAILURE:|What went wrong|Caused by|> Task .*FAILED|Unresolved reference|^  Line" build.log || tail -n 80 build.log; } | head -n 160 > diagnostics.txt
+          echo "---- diagnostics ----"
+          cat diagnostics.txt
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" \
+            -f body="$(head -c 60000 diagnostics.txt)" > /dev/null || true
+
+      - name: Fail if build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1
 
       - name: Build release APK + AAB
         continue-on-error: true
@@ -54,8 +73,8 @@ jobs:
           set -e
           APK=app/build/outputs/apk/debug/app-debug.apk
           ls -la "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK" | head -12 || \
-          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$APK" | head -12
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | head -12
 
       - name: Collect artifacts
         run: |
