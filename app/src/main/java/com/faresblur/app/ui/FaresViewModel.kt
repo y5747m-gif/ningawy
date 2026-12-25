@@ -282,8 +282,8 @@ class FaresViewModel(private val container: AppContainer) : ViewModel() {
             val engine = container.visionAi.status.value
             lines += SelfTestLine(
                 "Vision engine",
-                true,
-                if (engine.modelLoaded) "TFLite model '${engine.modelName}'" else "heuristic engine",
+                engine.degradedReason == null,
+                if (engine.modelLoaded) "TFLite model '${engine.modelName}'" else "heuristic engine (no model file)",
             )
             val rules = runCatching { container.blocklistRepository.matcher().size }.getOrDefault(0)
             lines += SelfTestLine("Domain rules", rules > 0, "$rules loaded")

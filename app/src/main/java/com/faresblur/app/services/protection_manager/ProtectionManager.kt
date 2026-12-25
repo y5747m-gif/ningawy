@@ -244,7 +244,15 @@ class ProtectionManager(private val container: AppContainer) {
                     engine.degradedReason ?: if (engine.modelLoaded) null else "heuristic engine active",
                 ),
             )
-            add(LayerHealth(Layer.DATABASE, LayerStatus.HEALTHY, null))
+            // A live read is the only honest way to call the database healthy.
+            val databaseProbe = runCatching { container.database.protectionEventDao().recentOnce(1) }
+            add(
+                LayerHealth(
+                    Layer.DATABASE,
+                    if (databaseProbe.isSuccess) LayerStatus.HEALTHY else LayerStatus.DEGRADED,
+                    databaseProbe.exceptionOrNull()?.message?.take(60),
+                ),
+            )
         }
 
         val domainRules = runCatching { container.blocklistRepository.matcher().size.toLong() }.getOrDefault(0L)
