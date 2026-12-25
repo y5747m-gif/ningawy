@@ -68,6 +68,6 @@ data class VisionModelSpec(
 
         fun parse(raw: String): VisionModelSpec? = runCatching { json.decodeFromString<VisionModelSpec>(raw) }.getOrNull()
 
-        fun encode(spec: VisionModelSpec): String = json.encodeToString(spec)
+        fun encode(spec: VisionModelSpec): String = json.encodeToString(VisionModelSpec.serializer(), spec)
     }
 }

@@ -34,6 +34,8 @@ class ProtectionForegroundService : Service() {
         @Volatile
         var isRunning: Boolean = false
             private set
+
+        private const val SCOPE = "ProtectionService"
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -141,7 +143,4 @@ class ProtectionForegroundService : Service() {
         super.onDestroy()
     }
 
-    private companion object {
-        const val SCOPE = "ProtectionService"
-    }
 }

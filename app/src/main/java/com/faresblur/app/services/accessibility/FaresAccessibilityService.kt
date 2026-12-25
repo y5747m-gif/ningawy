@@ -43,6 +43,14 @@ class FaresAccessibilityService : AccessibilityService() {
         @Volatile
         var isConnected: Boolean = false
             private set
+
+        private const val SCOPE = "Accessibility"
+        private const val SCAN_INTERVAL_MS = 1_200L
+        private const val MIN_TEXT_LENGTH = 8
+        private const val MAX_NODES = 80
+        private const val MAX_DEPTH = 4
+        private const val MAX_TEXT_CHARS = 2_000
+        private const val TEXT_OVERLAY_SECONDS = 8
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -149,13 +157,4 @@ class FaresAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
-    private companion object {
-        const val SCOPE = "Accessibility"
-        const val SCAN_INTERVAL_MS = 1_200L
-        const val MIN_TEXT_LENGTH = 8
-        const val MAX_NODES = 80
-        const val MAX_DEPTH = 4
-        const val MAX_TEXT_CHARS = 2_000
-        const val TEXT_OVERLAY_SECONDS = 8
-    }
 }

@@ -148,7 +148,8 @@ class HistoryRepository(
         )
     }
 
-    fun exportJson(stats: ExportedStats): String = Json { prettyPrint = true }.encodeToString(stats)
+    fun exportJson(stats: ExportedStats): String =
+        Json { prettyPrint = true }.encodeToString(ExportedStats.serializer(), stats)
 
     private fun String.toEventKind(): EventKind =
         runCatching { EventKind.valueOf(this) }.getOrDefault(EventKind.SYSTEM)

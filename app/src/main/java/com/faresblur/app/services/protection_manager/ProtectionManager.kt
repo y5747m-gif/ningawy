@@ -96,7 +96,7 @@ class ProtectionManager(private val container: AppContainer) {
         scope.launch {
             container.blocklistRepository.ruleCount.collect { refresh() }
         }
-        refresh()
+        scope.launch { refresh() }
     }
 
     suspend fun setEnabled(enabled: Boolean) {

@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val language by container.language.collectAsState()
             val settings by container.settingsRepository.settings.collectAsState(initial = FaresSettings())
-            FaresTheme(variant = settings.theme, rtl = language.rtl) {
+            FaresTheme(variant = settings.theme, rtl = language.isRtl) {
                 FaresRoot(container)
             }
         }

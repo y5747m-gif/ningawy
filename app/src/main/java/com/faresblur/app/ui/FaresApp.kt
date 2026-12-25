@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -90,6 +92,7 @@ fun FaresApp(container: AppContainer, actions: FaresActions) {
     val language by container.language.collectAsState()
     val strings = com.faresblur.app.ui.i18n.stringsFor(language)
     val settings by container.settingsRepository.settings.collectAsState(initial = FaresSettings())
+    val scope = rememberCoroutineScope()
 
     val destinations = listOf(
         BottomDestination(Routes.DASHBOARD, Icons.Outlined.Home) { if (it == AppLanguage.ARABIC) "الرئيسية" else "Home" },
@@ -174,7 +177,9 @@ fun FaresApp(container: AppContainer, actions: FaresActions) {
                         OnboardingScreen(
                             strings = strings,
                             onFinished = {
-                                container.settingsRepository.update { it.copy(onboardingCompleted = true) }
+                                scope.launch {
+                                    container.settingsRepository.update { it.copy(onboardingCompleted = true) }
+                                }
                                 navController.navigate(Routes.PERMISSIONS) {
                                     popUpTo(Routes.ONBOARDING) { inclusive = true }
                                 }
@@ -187,7 +192,9 @@ fun FaresApp(container: AppContainer, actions: FaresActions) {
                             strings = strings,
                             actions = actions,
                             onFinished = {
-                                container.settingsRepository.update { it.copy(permissionWizardCompleted = true) }
+                                scope.launch {
+                                    container.settingsRepository.update { it.copy(permissionWizardCompleted = true) }
+                                }
                                 navController.navigate(Routes.DASHBOARD) {
                                     popUpTo(Routes.PERMISSIONS) { inclusive = true }
                                 }
