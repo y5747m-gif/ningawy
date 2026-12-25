@@ -1,0 +1,143 @@
+# FARES BLUR — curated adult-domain seed blocklist (v1)
+#
+# Scope: high-traffic, unambiguous adult destinations only. This is a *seed*,
+# not a complete filter: users can add their own domains and point FARES BLUR at
+# a maintained list (Website Protection → Remote list) for real coverage.
+#
+# Format: one host per line. A host also blocks all of its subdomains.
+# Lines starting with '#' are ignored.
+
+# --- global tube sites ---
+pornhub.com
+xvideos.com
+xnxx.com
+redtube.com
+youporn.com
+xhamster.com
+spankbang.com
+beeg.com
+tube8.com
+txxx.com
+hclips.com
+hqporner.com
+pornhd.com
+porn.com
+eporner.com
+drtuber.com
+sunporno.com
+empflix.com
+gotporn.com
+xtube.com
+tnaflix.com
+motherless.com
+efukt.com
+sexu.com
+porn300.com
+anysex.com
+vjav.com
+javhd.com
+supjav.com
+missav.com
+av01.tv
+javbus.com
+javdb.com
+18comic.vip
+kemono.party
+
+# --- studios / networks ---
+brazzers.com
+realitykings.com
+mofos.com
+bangbros.com
+naughtyamerica.com
+digitalplayground.com
+twistys.com
+adulttime.com
+evilangel.com
+julesjordan.com
+teamskeet.com
+private.com
+vivid.com
+hustler.com
+penthouse.com
+xempire.com
+blacked.com
+tushy.com
+deeper.com
+vixen.com
+
+# --- creator platforms ---
+onlyfans.com
+fansly.com
+manyvids.com
+clips4sale.com
+justfor.fans
+loyalfans.com
+fanvue.com
+
+# --- live cams ---
+chaturbate.com
+stripchat.com
+livejasmin.com
+cam4.com
+bongacams.com
+myfreecams.com
+camsoda.com
+flirt4free.com
+streamate.com
+imlive.com
+jerkmate.com
+sexcamly.com
+
+# --- hentai / comics / art ---
+nhentai.net
+e-hentai.org
+exhentai.org
+hanime.tv
+hentaihaven.xxx
+rule34.xxx
+rule34.paheal.net
+gelbooru.com
+danbooru.donmai.us
+sankakucomplex.com
+hitomi.la
+tsumino.com
+fakku.net
+hentaifox.com
+asmhentai.com
+pururin.io
+
+# --- erotica / text ---
+literotica.com
+asstr.org
+lushstories.com
+sexstories.com
+nifty.org
+
+# --- escorts / dating-adjacent adult ---
+adultfriendfinder.com
+adultsearch.com
+skokka.com
+eros.com
+slixa.com
+tsescorts.com
+eurogirlsescort.com
+
+# --- misc / bypass-esque aggregators ---
+pornmd.com
+pornzog.com
+pornve.com
+yespornplease.com
+sextb.net
+netfapx.com
+theporndude.com
+hotmovs.com
+vporn.com
+sex.com
+xnxx.tv
+xvideoes.com
+pornados.com
+nudevista.com
+pornolab.net
+planetsuzy.org
+vipergirls.to

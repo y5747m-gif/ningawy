@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فارس بلور</string>
+    <string name="accessibility_service_label">فارس بلور – حماية المحتوى</string>
+    <string name="accessibility_service_description">يتعرّف على التطبيق الأمامي والنصوص غير اللائقة في التطبيقات المدعومة، ثم يُفعّل طبقة التمويه الواقية. فارس بلور لا يرسل أي محتوى من شاشتك خارج الجهاز.</string>
+</resources>

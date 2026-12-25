@@ -1,0 +1,122 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ "main", "arena/**" ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build APK + AAB + unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+          cache-read-only: false
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Compile, unit-test and assemble
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace --no-daemon 2>&1 | tee build.log
+          tail -n 5 build.log
+
+      # The CI runner's log is not always retrievable from restricted networks,
+      # so diagnostics are echoed back into the repository as a commit comment.
+      - name: Report diagnostics
+        if: steps.build.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            grep -E "^(e: |w: .*error)|error:|FAILURE:|What went wrong|Caused by|> Task .*FAILED|Unresolved reference|^  Line|tests completed|Test .* FAILED|AssertionError|expected:" build.log || true
+            if ls app/build/test-results/testDebugUnitTest/*.xml >/dev/null 2>&1; then
+              echo "---- test failures ----"
+              grep -h -B1 -A6 "<failure" app/build/test-results/testDebugUnitTest/*.xml | head -n 120 || true
+            fi
+            if [ ! -s diagnostics.txt ]; then tail -n 80 build.log; fi
+          } | head -n 200 > diagnostics.txt
+          echo "---- diagnostics ----"
+          cat diagnostics.txt
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" \
+            -f body="$(head -c 60000 diagnostics.txt)" > /dev/null || true
+
+      - name: Fail if build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1
+
+      - name: Build release APK + AAB
+        continue-on-error: true
+        run: gradle :app:assembleRelease :app:bundleRelease --stacktrace --no-daemon
+
+      - name: Verify APK contents
+        run: |
+          set -e
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          ls -la "$APK"
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | head -12
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p artifacts
+          cp app/build/outputs/apk/debug/app-debug.apk artifacts/fares-blur-debug.apk
+          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk artifacts/fares-blur-release.apk
+          fi
+          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
+            cp app/build/outputs/bundle/release/app-release.aab artifacts/fares-blur-release.aab
+          fi
+          ls -la artifacts
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fares-blur-apk
+          path: artifacts/*
+          if-no-files-found: error
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
+
+      - name: Publish GitHub release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" artifacts/* \
+            --title "FARES BLUR $GITHUB_REF_NAME" \
+            --notes "Automated build of FARES BLUR from $GITHUB_SHA." || \
+          gh release upload "$GITHUB_REF_NAME" artifacts/* --clobber

@@ -1,12 +1,29 @@
-# OS / editor junk
+# ---- Android / Gradle ----
+*.iml
+.gradle/
+local.properties
+.idea/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+build/
+app/build/
+*.hprof
+
+# ---- Signing material (never commit) ----
+*.jks
+*.keystore
+keystore.properties
+signing/
+
+# ---- OS / editor ----
 .DS_Store
 Thumbs.db
 *.swp
-.idea/
-.vscode/
 
-# dependencies & builds (this is a static site — none expected)
-node_modules/
+# ---- Local model drops (large binaries, fetched through tools/fetch-model.sh) ----
+app/src/main/assets/models/*.tflite
+
+# ---- Build outputs published as GitHub Release assets (never in git) ----
 dist/
-build/
-*.log

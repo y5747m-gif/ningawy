@@ -1,146 +1,188 @@
-# لفة | LAFFA
+# FARES BLUR — فارس بلور
 
-متجر إلكتروني ثابت وخفيف (Static Website) بهوية **لفة** — بدون مكتبات خارجية أو خطوط بعيدة، وجاهز للنشر مباشرة.
+**Protect your eyes. Control what you see.**
+احمِ عينيك. تحكّم في ما تراه.
 
-A dependency-free, lightweight static storefront. The same simple experience runs on every device, including low-end phones.
+A native Android (Kotlin + Jetpack Compose) content-protection system that screens supported apps on-device, blurs explicit visual content, filters adult domains at the DNS layer, and classifies Arabic/English text — **without uploading a single frame**.
 
----
-
-## ✨ المميزات | Features
-
-| الميزة | التفاصيل |
-|---|---|
-| 🪶 **خفيف افتراضيًا** | بدون كانفس جسيمات، شفق، ضوضاء، شهب، مؤشر مخصص، Loader، WebGL، أو حركة طيران السلة |
-| 🔤 **خطوط النظام** | لا يطلب Google Fonts أو أي موارد خارجية؛ العربية والإنجليزية بخطوط الجهاز |
-| 🎨 **هوية لفة** | الشعار المرفوع بصيغة WebP، ألوان العلامة المحددة، هيدر وفوتر داكنان، وواجهة فاتحة افتراضيًا |
-| 🧊 **احترافي وخفيف** | شعار محسّن، أشكال هندسية، ظلال صغيرة، بدون `backdrop-filter` أو حركات مستمرة |
-| 🌍 **لغتان** | العربية (RTL) والإنجليزية (LTR) مع تبديل فوري وحفظ الاختيار |
-| 🌗 **وضع داكن / فاتح** | الوضع الفاتح هو الافتراضي وفق الهوية، ويمكن تبديله للداكن ويُحفظ محليًا بدون وميض |
-| 🛒 **المتجر** | سلة، مفضلة، بحث فوري، تصفية بالأقسام، عدّاد عروض بدقة الدقيقة، وإتمام الطلب عبر واتساب |
-| 📝 **صفحة اطلب منتجك** | العميل يكتب اسم المنتج ومواصفاته (لون، مقاس/كمية، ميزانية، مدة الاحتياج، لينك مرجعي) وبياناته، يشوف ملخص فوري، يبعت الطلب على واتساب أو يحفظه على جهازه ويرجع يكمله بعدين |
-| ⚡ **تفاعل مباشر** | إضافة السلة وتحديث الكميات فورًا؛ قوائم المنتجات/السلة/الإدارة تستخدم تفويض الأحداث |
-| 🖼️ **صور صغيرة** | صور المنتجات المرفوعة تُصغَّر إلى 640px وتُحفظ WebP/JPEG لتقليل مساحة التخزين والذاكرة |
-| 🔐 **لوحة إدارة** | تسجيل دخول، إضافة منتج باللغتين مع صورة وأيقونة وسعر قبل الخصم، وحذف المنتجات |
-| ♿ **إتاحة** | Skip link، تسميات ARIA، إدارة تركيز للنوافذ، دعم `prefers-reduced-motion`، وأنماط طباعة |
-
-> الأشكال مرسومة بـ CSS/SVG ثابتة؛ التفاعل البصري الوحيد هو رفع بسيط عند المرور بالمؤشر على الأجهزة الدقيقة، ويُلغى مع `prefers-reduced-motion`.
-> العدّاد يعمل فقط عندما يكون قسم العروض ظاهرًا، وبفاصل دقيقة واحدة بدل تحديث كل ثانية.
-> بيانات المنتجات والسلة محفوظة في `localStorage`؛ عند تعذر التخزين يظل المتجر يعمل في الذاكرة.
+> **Honest by design.** FARES BLUR reports exactly what each Android version and each target app allows. It never injects code into other apps, never claims pre-exposure detection, never ships fake "success" indicators, and never simulates AI results with random values. Every limitation is documented in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and shown inside the app.
 
 ---
 
-## 🎨 الهوية | Brand identity
+## 1. Download / التحميل
 
-هوية **لفة للتوصيل السريع** تستخدم الشعار المرفق بعد تصغيره إلى `assets/laffa-logo.webp`، ويظهر في الرأس والواجهة والفوتر والأيقونة المفضلة.
+| Artifact | Where | Notes |
+|---|---|---|
+| `fares-blur-debug.apk` | **Releases** page (tag `v1.0.0`) or the `fares-blur-apk` Actions artifact | debug-signed, package `com.faresblur.app.debug` |
+| `fares-blur-release.apk` | same download | R8-minified, signed with the debug key until you configure a release keystore |
+| `fares-blur-release.aab` | same download | Play-ready bundle |
 
-| اللون | الاستخدام |
-|---|---|
-| `#101D45` | الكحلي: الهيدر والفوتر والعناوين |
-| `#FFB900` | الذهبي: أزرار الشراء والعروض والأسعار |
-| `#FFFFFF` | الخلفيات والبطاقات |
-| `#F4F6FA` | الأقسام الثانوية وخلفيات المنتجات |
-| `#263653` | النصوص الثانوية والأيقونات |
-| `#16A36A` | حالات النجاح |
+Binaries are intentionally **not** committed to git (see `.gitignore`); they are built by CI from the tagged commit, so what you install always matches the source.
 
-النص فوق الذهبي كحلي، وتظهر الأسعار الذهبية على خلفية كحلية للحفاظ على وضوحها.
+Install with `adb install -r fares-blur-debug.apk`, or copy the APK to the phone and tap it (allow "install unknown apps" for your file manager).
 
-## 📁 الملفات | Files
-
-- `index.html`, `style.css`, `script.js` — واجهة المتجر وتفاعلاته.
-- `assets/laffa-logo.webp` — شعار لفة المحسّن.
-- `assets/icons/sprite.svg` — مكتبة الأيقونات.
-- `tests/store-lite.cjs` — اختبارات المتصفح (Playwright أداة تطوير فقط).
-- صفحة الطلب الخاصة جزء من `index.html` و`style.css` و`script.js` (لا ملفات إضافية).
-- `vercel.json` — إعداد النشر.
-
-## ▶️ التشغيل | Run
-
-افتح `index.html` مباشرة، أو شغّل خادمًا محليًا:
+Build it yourself in three commands:
 
 ```bash
-python3 -m http.server 4173
-# ثم افتح http://localhost:4173
+git clone <this repo> && cd ningawy
+./gradlew :app:assembleDebug        # APK → app/build/outputs/apk/debug/
+./gradlew :app:testDebugUnitTest    # 37 JVM unit tests
+./gradlew :app:bundleRelease        # AAB → app/build/outputs/bundle/release/
 ```
 
-## 🎛️ التحكم | Controls
+Requirements: JDK 17, Android SDK with `compileSdk 35`, Gradle 8.9+ (the wrapper pins 8.11.1).
 
-- **اللغة:** مفتاح `ع / EN` في شريط التنقل (أو `localStorage.ninjawy_lang`).
-- **السمة:** زر الشمس/القمر (أو `localStorage.ninjawy_theme`).
-- **اختصار البحث:** `Ctrl/⌘ + K`.
-- **صفحة «اطلب منتجك»:** من الشريط أو زر «اطلب منتجك» أسفل المنتجات (أو `#request`).
-- **لوحة الإدارة:** زر «الإدارة» — المستخدم `yaseen` وكلمة المرور الافتراضية `NINJAWY2026`
-  (يمكن تغييرهما من أعلى `script.js`: `ADMIN_USERNAME` / `ADMIN_PASSWORD`).
-- **رقم واتساب:** ثابت `WHATSAPP_NUMBER` في `script.js`.
+---
 
-### توافق البيانات القديمة
+## 2. What actually works (اندرويد: ما يعمل فعلاً)
 
-أُبقيت مفاتيح التخزين الداخلية `ninjawy_*` وكلمة المرور الافتراضية `NINJAWY2026` كما هي عمدًا حتى لا تفقد السلة/المفضلة/المنتجات/السمة/اللغة المحفوظة سابقًا. الاسم الظاهر للعلامة هو **لفة | LAFFA** فقط. غيّر كلمة المرور قبل النشر الفعلي.
+| Layer | Mechanism | Works without capture consent? |
+|---|---|---|
+| **Website filtering** | `VpnService` DNS-only tunnel: blocked domains answered with `0.0.0.0` / `NXDOMAIN`; everything else relayed to the device resolver | ✅ yes |
+| **SafeSearch** | DNS answer rewriting to Google / YouTube / Bing safe edges | ✅ yes |
+| **Foreground app awareness** | Accessibility service (event-driven, no polling) | ✅ yes |
+| **Explicit text scan** | Bounded accessibility-tree walk + on-device Arabic/English classifier | ✅ yes |
+| **Image protection** | `MediaProjection` → `ImageReader` → FARES VISION AI → protective overlay | ❌ needs per-session consent |
+| **Video protection** | Adaptive frame sampling, blur latched while content stays explicit | ❌ needs per-session consent |
+| **Search query classification** | Pure on-device contextual classifier (Arabic + English) | ✅ yes |
+| **Cross-app coverage** | One pipeline for every capturable app; per-app registry tells you the truth per app | depends on app |
 
-### حسابات التواصل
+**Nothing** is uploaded. There is no account, no telemetry, no analytics SDK, no ads, no remote inference.
 
-أزرار السوشيال في الفوتر بتفتح في تاب جديد بـ `rel="noopener"`:
+---
 
-| الحساب | الرابط |
-|---|---|
-| Instagram | `https://www.instagram.com/pixelio36/` |
-| Facebook | `https://www.facebook.com/share/1D86vwBYcQ/` |
-| Threads | `https://www.threads.com/@pixelio36` |
-| TikTok | `https://www.tiktok.com/@yaseen.al.omaire` |
-| WhatsApp | `https://wa.me/201500721881` (نفس `WHATSAPP_NUMBER`) |
+## 3. Architecture
 
-لو اتغير أي رابط، عدّله مباشرة في `.footer-socials` داخل `index.html`.
+```
+app/src/main/java/com/faresblur/app/
+├── core/            dispatchers, clock, logging ring buffer, outcome types, rate limiter
+├── ai/              FARES VISION AI: categories, TFLite engine, heuristic engine,
+│   ├── text/        model specs, model store, Arabic/English text classifier
+│   └── video/       adaptive frame-sampling policy (battery/thermal aware)
+├── database/        Room: protection events (metadata only), blocked domains, DAOs
+├── network/         FARES SAFE WEB: domain matcher, DNS codec, blocklist repository,
+│                    SafeSearch policy
+├── security/        Keystore AES-GCM secret store, FLAG_SECURE guard
+├── permissions/     capability model + live OS inspection
+├── monitoring/      MediaProjection frame source, frame signature dedupe,
+│                    foreground app tracker, smart-protection pipeline, device profiler
+├── blur/            BlurIntensity mapping, stack-blur kernel, protective overlay view,
+│                    single-instance overlay manager
+├── services/
+│   ├── accessibility/  foreground + text detection
+│   ├── vpn/            DNS-only tunnel (IPv4/UDP + DNS wire format)
+│   ├── screen_capture/ MediaProjection foreground service (mediaProjection type)
+│   └── protection_manager/ coordinator, health, foreground host, boot receiver, workers
+├── features/        dashboard, social registry, AI settings, image/video/search modules,
+│                    website protection, history, privacy center, settings, onboarding,
+│                    permission wizard, splash
+├── ui/              theme (black + electric blue), components, navigation, view model,
+│                    bilingual strings (Arabic RTL / English LTR — compiler-enforced parity)
+├── AppContainer.kt  manual DI graph
+└── FaresApplication.kt
+```
 
-### بيانات صفحة الطلب
+Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-- `localStorage.ninjawy_request_draft` — مسودة الطلب أثناء الكتابة (تُستعاد عند الرجوع للصفحة).
-- `localStorage.ninjawy_requests` — الطلبات المحفوظة (آخر 20 طلب) مع إمكانية «املأ الطلب» أو الحذف.
+---
 
-الطلب يُرسل عبر واتساب بنفس رقم `WHATSAPP_NUMBER`، بدون أي خدمة خارجية، والبيانات لا تخرج من جهاز العميل إلا عند إرسال رسالة واتساب بنفسه.
+## 4. FARES VISION AI
 
-## 🧩 بنية المنتج | Product shape
+* **Engines** — `TFLite` when a model is present (bundled at build time via `-PfaresVisionModelUrl=…`, or imported at runtime from AI Detection Settings), otherwise a real built-in classifier.
+* **Built-in classifier** (no model file) — YCbCr dual-rule skin mask → largest connected region → edge-energy texture test → centre-weighted composition → calibrated score. Pure Kotlin, ~0 allocations per frame, documented maths, deterministic — *not* a random generator and *not* a placeholder.
+* **Categories** — `SAFE`, `SUGGESTIVE`, `PARTIAL_NUDITY`, `EXPLICIT_NUDITY`, `SEXUAL_CONTENT`, each with a confidence value and a decision margin.
+* **Uncertainty is first-class** — ties and low margins produce `uncertain = true`, which drives the user-configured cautious behaviour instead of a false verdict.
+* **Device-aware** — inference is serialized, threads scale with cores, frame sampling adapts to RAM class / battery / thermal status (`FrameSamplingPolicy`), and critical battery or thermal-emergency pauses inference entirely.
 
-```js
+Importing a model (AI Detection Settings → *Import TFLite model*):
+
+```json
 {
-  id: 1,
-  category: "electronics",        // all | electronics | fashion | home | gaming | accessories
-  icon: "headset",
-  price: 1299,
-  oldPrice: 1699,                 // اختياري
-  rating: 4.8,
-  sold: 320,                      // 0 => شارة «جديد»
-  image: "",                      // DataURL أو رابط صورة (اختياري)
-  ar: { name: "سماعات لاسلكية احترافية", desc: "..." },
-  en: { name: "Pro Wireless Headphones", desc: "..." }
+  "name": "fares-vision-mobilenet",
+  "normalization": "ZERO_ONE",
+  "labels": [
+    { "index": 0, "label": "drawings", "category": "SUGGESTIVE" },
+    { "index": 2, "label": "neutral",  "category": "SAFE" },
+    { "index": 3, "label": "porn",     "category": "EXPLICIT_NUDITY" },
+    { "index": 4, "label": "sexy",     "category": "SUGGESTIVE" }
+  ]
 }
 ```
 
-البيانات القديمة المحفوظة في `localStorage` تُرحَّل تلقائيًا
-(الأقسام العربية القديمة والأيقونات الإيموجي تتحول إلى المفاتيح الحالية، وأيقونة `shuriken` القديمة تتحول إلى `sound`).
-
-## ☁️ النشر المجاني على Vercel
-
-1. ارفع الملفات إلى مستودع GitHub.
-2. في Vercel اختر **Add New Project** ثم **Import** من GitHub.
-3. اضغط **Deploy** — لا حاجة لأي إعدادات بناء.
-
-> الموقع يستخدم بيانات منتجات تجريبية محفوظة في المتصفح.
-> لوحة الإدارة الحالية للعرض فقط لأن بيانات الدخول تتحقق في المتصفح؛ الإنتاج الحقيقي يحتاج خادمًا ومصادقة.
+Input size is read from the model's own tensors, so 160×160 and 224×224 both work; float32, uint8 and quantized outputs are supported.
 
 ---
 
-Developed by **yaseen amr abd el rahem**
+## 5. Cross-app compatibility registry
 
-## ✅ الاختبار | Test
+`SocialAppRegistry` declares, per application, the compatibility level (`CAPTURE_SUPPORTED`, `PARTIAL`, `CAPTURE_BLOCKED`, `DNS_PRIMARY`), the active layers, and the concrete limitation. Example entries:
 
-مع تشغيل الخادم المحلي على المنفذ `4173`:
+* **Instagram / TikTok / X / Reddit / Telegram / WhatsApp / Discord / YouTube** → `PARTIAL`: feeds and video are captured, but the app itself marks some surfaces (ephemeral/DRM/secret chats) as secure, so those frames never reach the engine.
+* **Snapchat / Netflix** → `CAPTURE_BLOCKED`: FLAG_SECURE by design. FARES BLUR says so instead of pretending.
+* **Chrome / Firefox / Edge / Opera / Brave / Samsung Internet** → `DNS_PRIMARY`: domain filtering is the reliable layer; captured page bitmaps are blurred but in-page video is not guaranteed.
+
+The UI shows installed / not-installed, version, and per-app toggles; unlisted browsers are detected and reported too.
+
+---
+
+## 6. Privacy
+
+* On-device inference only; frames are recycled after each classification.
+* History stores **kinds, confidence, bounded reason codes** — never images, never page content, never message text.
+* Sensitive configuration (custom domains, remote list URL) is encrypted with a hardware-backed AES-GCM key from the Android Keystore.
+* FARES BLUR's own screens are `FLAG_SECURE`.
+* One-tap erase in the Privacy Center. Details: [`docs/PRIVACY.md`](docs/PRIVACY.md).
+
+---
+
+## 7. Tests
+
+**37 JVM unit tests** cover the pure logic: DNS wire codec, domain matcher (incl. IDN + lookalike rejection), Arabic/English text classifier (diacritics, tatweel, safety context, negation), adaptive sampling policy, decision thresholds, blur intensity mapping, SafeSearch policy, blocklist parsing.
 
 ```bash
-npm install --no-save --package-lock=false playwright
-npx playwright install chromium
-node tests/store-lite.cjs
+./gradlew :app:testDebugUnitTest
 ```
 
-يغطي الكمبيوتر والموبايل، عدم وجود طلبات خارجية أو حلقات حركة، ظهور شعار لفة، التجاوب حتى 320px،
-السلة والبحث وواتساب، صفحة الطلب الخاص (الملخص، واتساب، حفظ/استرجاع/حذف الطلب)، اللغة والسمة، الإدارة وضغط الصور، تقليل الحركة،
-ترحيل البيانات القديمة، والعمل عند تعطيل التخزين المحلي. كما يتحقق من ألوان الهوية الأساسية ووجود ملفات الشعار وشارات «أصلي/جديد» وحالة المخزون.
-يمكن تغيير عنوان الخادم عبر `STORE_TEST_URL` أو تحديد متصفح عبر `CHROMIUM_PATH`.
+Manual device matrix + what to test on a real phone: [`docs/TESTING.md`](docs/TESTING.md).
+
+---
+
+## 8. Known limitations (read this)
+
+1. MediaProjection requires a visible user consent **every session**; after a reboot or a long idle period the capture layer stops and the app says so.
+2. Apps using `FLAG_SECURE` (Snapchat surfaces, WhatsApp view-once, Telegram secret chats, DRM video) cannot be captured by *any* third-party app on a non-rooted device.
+3. DNS filtering does not see inside HTTPS and is bypassed by browser DNS-over-HTTPS, private DNS, or a third-party VPN.
+4. The built-in classifier trades precision for zero download: it over-flags large skin-toned areas (beaches, close-ups). Import a real TFLite model for model-grade accuracy.
+5. Detection happens *after* a frame is composited, so a fraction of a second can be visible before the overlay appears. FARES BLUR never claims pre-exposure detection.
+6. Android 15+ limits `dataSync` foreground services to ~6 h/day; the DNS tunnel and accessibility layers keep working, the screen-screening host may need a restart.
+
+Full list with reasons: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
+---
+
+## 9. Repository layout
+
+```
+.                      Gradle project root (Kotlin DSL, version catalog)
+app/                   single-module Android app (see §3)
+docs/                  architecture, limitations, privacy, testing, release notes
+.github/workflows/     Android CI: unit tests → debug APK → release APK/AAB → artifacts
+```
+
+## 10. License / usage
+
+Personal, non-commercial protection tool. No Play Store policy evasion, no OS restriction bypassing: the app uses only public Android APIs and explicit user consent.
+
+---
+
+### العربية — باختصار
+
+تطبيق أندرويد أصلي (Kotlin + Compose)، يعمل بالكامل على الجهاز:
+
+* يُموّه المحتوى الصريح في التطبيقات المدعومة عبر التقاط الشاشة بموافقتك الصريحة.
+* يحجب المواقع الإباحية على مستوى DNS عبر خدمة VPN محلية (لا تُوجَّه بياناتك إلى أي خدمة خارجية).
+* يفحص النصوص العربية والإنجليزية محلياً، ويصنّف الاستعلامات.
+* لا يرفع أي صورة، ولا يحفظ أي لقطة، والسجل يحتفظ بالأسباب والعدادات فقط.
+* يعرض لكل تطبيق مستوى توافقه الحقيقي، ويذكر حدوده بوضوح بدل الادعاء بحماية كاملة.
+
+للبناء: `./gradlew :app:assembleDebug` — وللاختبار: `./gradlew :app:testDebugUnitTest`.
