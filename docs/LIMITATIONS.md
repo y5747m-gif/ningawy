@@ -26,7 +26,8 @@ FARES BLUR is built on **public Android APIs and explicit user consent**. Everyt
 | B3 | Private DNS / a second VPN bypasses it | Reported as `DEGRADED` when the tunnel is not the active VPN | System-level DNS and single-VPN rules |
 | B4 | Proxies and CGNAT relays bypass it | Same | Traffic never resolves the real host |
 | B5 | SafeSearch forcing needs provider safe edges | Only Google, YouTube and Bing are enforceable; DuckDuckGo/Yandex are listed as unsupported | They publish no distinct safe IP |
-| B6 | Seed list is curated, not exhaustive | ~130 high-traffic adult domains ship; real coverage needs a maintained list (Website Protection → remote list) | Shipping a giant list would bloat the APK and rot quickly |
+| B6 | IPv6-only networks | The tunnel only advertises an IPv4 resolver; on IPv6-only carriers DNS may bypass the filter — reported as `DEGRADED` | The DNS handler is IPv4/UDP by design (documented, not hidden) |
+| B7 | Seed list is curated, not exhaustive | ~130 high-traffic adult domains ship; real coverage needs a maintained list (Website Protection → remote list) | Shipping a giant list would bloat the APK and rot quickly |
 
 ## C. Vision engine limits
 
