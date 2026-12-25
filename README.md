@@ -11,10 +11,15 @@ A native Android (Kotlin + Jetpack Compose) content-protection system that scree
 
 ## 1. Download / التحميل
 
-| Artifact | Where |
-|---|---|
-| `fares-blur-debug.apk` (installable, debug-signed) | GitHub Actions → latest successful *Android CI* run → **Artifacts** → `fares-blur-apk` |
-| `fares-blur-release.apk` / `.aab` | same artifact bundle (release-signed when keystore secrets are configured) |
+| Artifact | Where | Size |
+|---|---|---|
+| `dist/fares-blur-debug.apk` | committed build (debug-signed, package `com.faresblur.app.debug`) | ~31 MB |
+| `dist/fares-blur-release.apk` | committed build, R8-minified (signed with the debug key until you configure a release keystore) | ~16 MB |
+| `dist/fares-blur-release.aab` | Play-ready bundle (same signing note) | ~10 MB |
+
+Every push also produces the same three files as the `fares-blur-apk` GitHub Actions artifact, and a `v*` tag publishes them to a GitHub Release.
+
+Install the debug APK with `adb install -r dist/fares-blur-debug.apk` (or tap it on the phone).
 
 Build it yourself in three commands:
 

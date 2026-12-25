@@ -229,6 +229,7 @@ class FaresVpnService : VpnService() {
                     throttleMillis = 2_000L,
                 )
             }
+            showBlockingPageIfUseful(settings, query.name)
             FLog.d("Vpn", "blocked ${query.name}")
             return
         }
@@ -245,6 +246,34 @@ class FaresVpnService : VpnService() {
 
         // 3) transparent forward
         forward(datagram, query)
+    }
+
+    /**
+     * "Blocking page" layer: when a blocked lookup happens inside a known browser,
+     * the DNS filter cannot render anything itself, so the protective overlay
+     * shows an explicit block notice for a few seconds. This is the honest maximum
+     * at DNS level (DNS cannot rewrite HTTPS content).
+     */
+    private fun showBlockingPageIfUseful(
+        settings: com.faresblur.app.settings.FaresSettings,
+        host: String,
+    ) {
+        if (!settings.showBlockPage) return
+        val foreground = com.faresblur.app.monitoring.ForegroundAppTracker.snapshot() ?: return
+        val app = com.faresblur.app.features.social_protection.SocialAppRegistry.find(foreground) ?: return
+        if (app.category != com.faresblur.app.features.social_protection.AppCategory.BROWSER) return
+        val overlay = container.overlayManager
+        if (!overlay.canDrawOverlays()) return
+        if (overlay.state.value.reason == com.faresblur.app.blur.BlurOverlayManager.OverlayReason.BLOCKED_SITE) return
+        overlay.show(
+            snapshot = null,
+            intensity = com.faresblur.app.blur.BlurIntensity.of(settings.blurIntensity),
+            reason = com.faresblur.app.blur.BlurOverlayManager.OverlayReason.BLOCKED_SITE,
+            packageName = foreground,
+            blockPage = true,
+            autoHideSeconds = 5,
+        )
+        FLog.d("Vpn", "blocking page shown for ${host.take(60)}")
     }
 
     private fun forward(datagram: IpPacket.UdpDatagram, query: DnsMessage.Query) {

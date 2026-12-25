@@ -58,7 +58,6 @@ class MainActivity : ComponentActivity() {
         ) { result ->
             val data = result.data
             if (result.resultCode == RESULT_OK && data != null) {
-                container.settingsRepository
                 ScreenCaptureService.start(this, result.resultCode, data)
                 FLog.i("MainActivity", "capture consent granted")
             } else {

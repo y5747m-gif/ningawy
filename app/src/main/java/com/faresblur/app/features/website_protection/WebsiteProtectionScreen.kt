@@ -122,6 +122,13 @@ fun WebsiteProtectionScreen(container: AppContainer, strings: FaresStrings, acti
             )
             Spacer(Modifier.height(6.dp))
             Text(strings.webSafeSearchNote, style = MaterialTheme.typography.labelSmall, color = palette.textSecondary)
+            Spacer(Modifier.height(8.dp))
+            ToggleRow(
+                title = strings.overlayTitleSite,
+                description = strings.overlayBodySite,
+                checked = settings.showBlockPage,
+                onCheckedChange = { enabled -> viewModel.update { it.copy(showBlockPage = enabled) } },
+            )
         }
 
         Spacer(Modifier.height(16.dp))
