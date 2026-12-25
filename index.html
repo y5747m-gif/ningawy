@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FARES BLUR — فارس بلور | On-device content protection</title>
+  <meta name="description" content="FARES BLUR protects your eyes and controls what you see: on-device DNS filtering, blur of explicit content, and Arabic/English text classification — nothing is uploaded." />
+  <meta name="theme-color" content="#000000" />
+  <style>
+    :root {
+      --bg: #000000;
+      --bg-elev: #0b0f17;
+      --bg-card: #0e1420;
+      --border: #1b2433;
+      --text: #e8eef7;
+      --text-2: #93a1b5;
+      --accent: #1f8bff;
+      --accent-2: #37e0ff;
+      --danger: #ff5d6c;
+      --ok: #2ee6a6;
+      --radius: 16px;
+      --maxw: 1040px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 70% -10%, rgba(31,139,255,0.18), transparent 60%),
+        radial-gradient(900px 500px at 10% 0%, rgba(55,224,255,0.10), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+    header.nav {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(0,0,0,0.55);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.3px; }
+    .logo {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(180deg, var(--accent), transparent);
+      display: grid; place-items: center; color: #fff; font-weight: 900;
+      box-shadow: 0 0 0 1px var(--border) inset;
+    }
+    .nav-links { display: flex; gap: 18px; align-items: center; }
+    .nav-links a { color: var(--text-2); font-size: 14px; }
+    .lang-btn {
+      background: var(--bg-card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+    .hero { padding: 72px 0 40px; text-align: center; }
+    .badge {
+      display: inline-block; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+      color: var(--accent-2); border: 1px solid var(--border); border-radius: 999px;
+      padding: 5px 12px; margin-bottom: 18px; background: rgba(31,139,255,0.08);
+    }
+    h1.title {
+      font-size: clamp(34px, 6vw, 58px); margin: 0 0 8px; line-height: 1.05; font-weight: 900;
+      background: linear-gradient(120deg, #fff 20%, var(--accent-2) 70%, var(--accent));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .tagline { color: var(--text-2); font-size: clamp(15px, 2.4vw, 19px); max-width: 620px; margin: 0 auto 26px; }
+    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 12px;
+      font-weight: 700; font-size: 15px; border: 1px solid transparent; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #3a9bff; text-decoration: none; }
+    .btn-ghost { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); text-decoration: none; }
+    section { padding: 44px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: clamp(22px, 3.4vw, 30px); margin: 0 0 6px; font-weight: 800; }
+    .section-sub { color: var(--text-2); margin: 0 0 26px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; transition: border-color .2s, transform .2s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; color: var(--text-2); font-size: 14px; }
+    .icon { font-size: 22px; margin-bottom: 10px; display: block; }
+    .download {
+      background: linear-gradient(135deg, rgba(31,139,255,0.16), rgba(55,224,255,0.06));
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; text-align: center;
+    }
+    .download code { background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 6px; color: var(--accent-2); }
+    table.lim { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.lim th, table.lim td { text-align: start; padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    table.lim th { color: var(--text-2); font-weight: 600; }
+    .pill { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .pill.no { background: rgba(255,93,108,0.14); color: var(--danger); }
+    .pill.yes { background: rgba(46,230,166,0.14); color: var(--ok); }
+    .note { background: var(--bg-elev); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 14px 16px; color: var(--text-2); font-size: 14px; }
+    footer { padding: 40px 0 60px; color: var(--text-2); font-size: 13px; text-align: center; border-top: 1px solid var(--border); margin-top: 20px; }
+    .rtl { direction: rtl; text-align: right; }
+    @media (max-width: 640px) { .nav-links a:not(.lang-btn) { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <div class="brand"><span class="logo">F</span><span>FARES BLUR</span></div>
+      <nav class="nav-links">
+        <a href="#features" data-en="Features" data-ar="المزايا">Features</a>
+        <a href="#download" data-en="Download" data-ar="التحميل">Download</a>
+        <a href="#privacy" data-en="Privacy" data-ar="الخصوصية">Privacy</a>
+        <a href="#limits" data-en="Limitations" data-ar="الحدود">Limitations</a>
+        <button class="lang-btn" id="langBtn">العربية</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge" data-en="On-device content protection" data-ar="حماية محتوى على الجهاز">On-device content protection</span>
+      <h1 class="title">FARES BLUR — فارس بلور</h1>
+      <p class="tagline" data-en="Protect your eyes. Control what you see. A native Android app that filters adult domains at the DNS layer and blurs explicit content on-device — without uploading a single frame."
+         data-ar="احمِ عينيك. تحكّم في ما تراه. تطبيق أندرويد أصيل يحجب المواقع الإباحية على مستوى DNS ويموّه المحتوى الصريح على الجهاز — دون رفع أي صورة.">
+        Protect your eyes. Control what you see. A native Android app that filters adult domains at the DNS layer and blurs explicit content on-device — without uploading a single frame.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#download" data-en="Download APK" data-ar="حمّل التطبيق">Download APK</a>
+        <a class="btn btn-ghost" href="https://github.com/y5747m-gif/ningawy" target="_blank" rel="noopener" data-en="View source" data-ar="اعرض المصدر">View source</a>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 data-en="What actually works" data-ar="ما الذي يعمل فعلاً">What actually works</h2>
+      <p class="section-sub" data-en="Every layer is reported honestly inside the app — no fake “safe” lights." data-ar="كل طبقة تُعرض بشفافية داخل التطبيق — لا توجد إشارات «آمن» مزيفة.">Every layer is reported honestly inside the app — no fake “safe” lights.</p>
+      <div class="grid">
+        <div class="card"><span class="icon">🛡️</span><h3 data-en="DNS website filtering" data-ar="تصفية المواقع (DNS)">DNS website filtering</h3><p data-en="A local VPN-only tunnel answers blocked domains with 0.0.0.0 / NXDOMAIN. Works without any capture consent." data-ar="نفق VPN محلي يجيب عن النطاقات المحجوبة بـ 0.0.0.0 / NXDOMAIN. يعمل دون الحاجة لموافقة التقاط."></p></div>
+        <div class="card"><span class="icon">🔍</span><h3 data-en="SafeSearch enforcement" data-ar="تفعيل البحث الآمن">SafeSearch enforcement</h3><p data-en="DNS answer rewriting to Google / YouTube / Bing safe edges." data-ar="إعادة كتابة إجابات DNS لتوجيه Google وYouTube وBing إلى نتائج آمنة."></p></div>
+        <div class="card"><span class="icon">🧠</span><h3 data-en="On-device AI vision" data-ar="رؤية ذكاء اصطناعي محلية">On-device AI vision</h3><p data-en="FARES VISION AI classifies explicit frames and blurs them through a protective overlay. Optional TFLite model import." data-ar="FARES VISION AI يصنّف الإطارات الصريحة ويموّهها عبر طبقة حماية. استيراد نموذج TFLite اختياري."></p></div>
+        <div class="card"><span class="icon">💬</span><h3 data-en="Arabic + English text scan" data-ar="فحص نصوص عربية وإنجليزية">Arabic + English text scan</h3><p data-en="Bounded accessibility-tree walk plus an on-device classifier for Arabic and English." data-ar="مسح محدود لشجرة الوصول مع مصنّف محلي للعربية والإنجليزية."></p></div>
+        <div class="card"><span class="icon">📱</span><h3 data-en="Cross-app coverage" data-ar="تغطية عبر التطبيقات">Cross-app coverage</h3><p data-en="One pipeline for every capturable app; a per-app registry tells the truth about each app." data-ar="مسار واحد لكل تطبيق قابل للالتقاط؛ سجلّ لكل تطبيق يوضّح حقيقته."></p></div>
+        <div class="card"><span class="icon">🔒</span><h3 data-en="Privacy by design" data-ar="خصوصية بالتصميم">Privacy by design</h3><p data-en="No account, no telemetry, no ads, no remote inference. History stores only kinds and confidence — never images." data-ar="بلا حساب، بلا تتبّع، بلا إعلانات، بلا استنتاج عن بُعد. السجل يحفظ الأنواع فقط — لا صور."></p></div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="download">
+        <h2 data-en="Download" data-ar="التحميل">Download</h2>
+        <p class="section-sub" data-en="Binaries are built by CI from the tagged commit, so what you install matches the source." data-ar="تُبنى الملفات عبر CI من الالتزام الموسوم، فما تثبّته يطابق المصدر.">Binaries are built by CI from the tagged commit, so what you install matches the source.</p>
+        <p style="margin:0 0 16px">
+          <span data-en="Latest release:" data-ar="أحدث إصدار:">Latest release:</span>
+          <a href="https://github.com/y5747m-gif/ningawy/releases" target="_blank" rel="noopener">GitHub Releases</a>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/y5747m-gif/ningawy/releases" target="_blank" rel="noopener" data-en="Get fares-blur-release.apk" data-ar="احصل على fares-blur-release.apk">Get fares-blur-release.apk</a>
+        </div>
+        <p style="margin:18px 0 0; color:var(--text-2); font-size:13px" data-en="Install with adb install -r fares-blur-release.apk, or copy the APK to the phone and tap it (allow “install unknown apps” for your file manager)." data-ar="ثبّت عبر adb install -r fares-blur-release.apk، أو انسخ ملف APK إلى الهاتف واضغط عليه (اسمح بـ «تثبيت تطبيقات غير معروفة»).">
+          Install with <code>adb install -r fares-blur-release.apk</code>, or copy the APK to the phone and tap it (allow “install unknown apps” for your file manager).
+        </p>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2 data-en="Privacy" data-ar="الخصوصية">Privacy</h2>
+      <div class="grid">
+        <div class="card"><span class="icon">🚫</span><h3 data-en="Nothing uploaded" data-ar="لا شيء يُرفع">Nothing uploaded</h3><p data-en="Inference runs entirely on your device. Frames are recycled after each classification." data-ar="الاستنتاج يعمل بالكامل على جهازك. تُعاد تدوير الإطارات بعد كل تصنيف."></p></div>
+        <div class="card"><span class="icon">🗂️</span><h3 data-en="Metadata-only history" data-ar="سجل ببيانات وصفية فقط">Metadata-only history</h3><p data-en="History stores kinds, confidence and bounded reason codes — never images, page content or message text." data-ar="يخزّن السجل الأنواع والثقة وأسباباً محدودة — لا صور ولا محتوى صفحات ولا نصوص رسائل."></p></div>
+        <div class="card"><span class="icon">🔐</span><h3 data-en="Hardware-backed secrets" data-ar="أسرار مدعومة بالعتاد">Hardware-backed secrets</h3><p data-en="Sensitive config is encrypted with a hardware-backed AES-GCM key from the Android Keystore." data-ar="تُشفَّر الإعدادات الحساسة بمفتاح AES-GCM مدعوم بالعتاد من Android Keystore."></p></div>
+      </div>
+    </section>
+
+    <section id="limits">
+      <h2 data-en="Known limitations" data-ar="حدود معروفة">Known limitations</h2>
+      <p class="section-sub" data-en="Read before you rely on it. The app shows these per-app, live, inside the UI." data-ar="اقرأها قبل الاعتماد عليه. يعرضها التطبيق لكل تطبيق واقعياً داخل الواجهة.">Read before you rely on it. The app shows these per-app, live, inside the UI.</p>
+      <table class="lim">
+        <thead><tr><th data-en="Layer" data-ar="الطبقة">Layer</th><th data-en="Works without capture consent?" data-ar="يعمل دون موافقة التقاط؟">Works without capture consent?</th><th data-en="Note" data-ar="ملاحظة">Note</th></tr></thead>
+        <tbody>
+          <tr><td data-en="Website filtering (DNS)" data-ar="تصفية المواقع (DNS)">Website filtering (DNS)</td><td><span class="pill yes" data-en="Yes" data-ar="نعم">Yes</span></td><td data-en="DNS cannot see inside HTTPS; bypassed by private DNS / DoH / another VPN." data-ar="لا يرى DNS داخل HTTPS؛ يتجاوزه DNS خاص أو DoH أو شبكة VPN أخرى.">DNS cannot see inside HTTPS; bypassed by private DNS / DoH / another VPN.</td></tr>
+          <tr><td data-en="Image & video blur" data-ar="تمويه الصور والفيديو">Image & video blur</td><td><span class="pill no" data-en="No" data-ar="لا">No</span></td><td data-en="Needs a visible, per-session MediaProjection consent." data-ar="يتطلب موافقة MediaProjection ظاهرة لكل جلسة.">Needs a visible, per-session MediaProjection consent.</td></tr>
+          <tr><td data-en="FLAG_SECURE apps" data-ar="تطبيقات FLAG_SECURE">FLAG_SECURE apps</td><td><span class="pill no" data-en="No" data-ar="لا">No</span></td><td data-en="Snapchat surfaces, WhatsApp view-once, DRM video cannot be captured on a non-rooted device." data-ar="أسطح Snapchat والرسائل لمرة واحدة وفيديو DRM لا تُلتقط على جهاز غير مُروّت.">Snapchat surfaces, WhatsApp view-once, DRM video cannot be captured on a non-rooted device.</td></tr>
+          <tr><td data-en="Detection timing" data-ar="توقيت الاكتشاف">Detection timing</td><td><span class="pill yes" data-ar="نعم">Yes</span></td><td data-en="A fraction of a second may show before the overlay appears — never pre-exposure." data-ar="قد يظهر جزء من الثانية قبل ظهور الطبقة — لا اكتشاف قبل الظهور أبداً.">A fraction of a second may show before the overlay appears — never pre-exposure.</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:18px"><span class="note" data-en="FARES BLUR uses only public Android APIs and explicit user consent. It is a personal, non-commercial protection tool — no Play Store policy evasion, no OS restriction bypassing." data-ar="يستخدم FARES BLUR واجهات أندرويد العامة وموافقة صريحة فقط. أداة حماية شخصية غير تجارية — بلا التفاف على سياسات المتجر أو قيود النظام.">FARES BLUR uses only public Android APIs and explicit user consent. It is a personal, non-commercial protection tool — no Play Store policy evasion, no OS restriction bypassing.</span></p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p data-en="FARES BLUR — فارس بلور · Protect your eyes. Control what you see." data-ar="FARES BLUR — فارس بلور · احمِ عينيك. تحكّم في ما تراه.">FARES BLUR — فارس بلور · Protect your eyes. Control what you see.</p>
+      <p><a href="https://github.com/y5747m-gif/ningawy" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/y5747m-gif/ningawy/releases" target="_blank" rel="noopener" data-en="Releases" data-ar="الإصدارات">Releases</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var btn = document.getElementById('langBtn');
+      function apply(lang) {
+        var ar = lang === 'ar';
+        html.lang = ar ? 'ar' : 'en';
+        html.dir = ar ? 'rtl' : 'ltr';
+        document.body.classList.toggle('rtl', ar);
+        btn.textContent = ar ? 'English' : 'العربية';
+        document.querySelectorAll('[data-en]').forEach(function (el) {
+          el.textContent = ar ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+        });
+        try { localStorage.setItem('fares-lang', lang); } catch (e) {}
+      }
+      btn.addEventListener('click', function () {
+        apply(html.lang === 'ar' ? 'en' : 'ar');
+      });
+      var saved = 'en';
+      try { saved = localStorage.getItem('fares-lang') || 'en'; } catch (e) {}
+      if (saved === 'ar') apply('ar');
+    })();
+  </script>
+</body>
+</html>
