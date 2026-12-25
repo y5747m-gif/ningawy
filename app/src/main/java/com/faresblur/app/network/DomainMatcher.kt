@@ -65,6 +65,7 @@ class DomainMatcher(domains: Collection<String> = emptyList()) {
     companion object {
         fun normalize(raw: String): String {
             var host = raw.trim().lowercase()
+            host = host.removePrefix("https://").removePrefix("http://")
             if (host.startsWith("*.")) host = host.removePrefix("*.")
             if (host.startsWith(".")) host = host.removePrefix(".")
             host = host.substringBefore('/')

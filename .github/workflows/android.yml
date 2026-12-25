@@ -54,7 +54,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          { grep -E "^(e: |w: .*error)|error:|FAILURE:|What went wrong|Caused by|> Task .*FAILED|Unresolved reference|^  Line" build.log || tail -n 80 build.log; } | head -n 160 > diagnostics.txt
+          {
+            grep -E "^(e: |w: .*error)|error:|FAILURE:|What went wrong|Caused by|> Task .*FAILED|Unresolved reference|^  Line|tests completed|Test .* FAILED|AssertionError|expected:" build.log || true
+            if ls app/build/test-results/testDebugUnitTest/*.xml >/dev/null 2>&1; then
+              echo "---- test failures ----"
+              grep -h -B1 -A6 "<failure" app/build/test-results/testDebugUnitTest/*.xml | head -n 120 || true
+            fi
+            if [ ! -s diagnostics.txt ]; then tail -n 80 build.log; fi
+          } | head -n 200 > diagnostics.txt
           echo "---- diagnostics ----"
           cat diagnostics.txt
           gh api -X POST "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" \
