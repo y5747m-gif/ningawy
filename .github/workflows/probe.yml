@@ -1,0 +1,10 @@
+name: probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [ 'arena/60328c67-ningawy' ]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "actions-ok" && java -version
