@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 /**
  * The always-on host of the protection stack.
  *
- * It owns nothing heavy itself (capture lives in [ScreenCaptureService](/ keeps
+ * It owns nothing heavy itself (capture lives in `ScreenCaptureService`); it keeps
  * the process alive, publishes the status notification, runs a 30 s health check
  * so a silently dead layer becomes visible, and offers the safe recoveries.
  */

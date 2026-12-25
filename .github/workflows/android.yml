@@ -19,6 +19,7 @@ jobs:
     name: Build APK + AAB + unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
 
     steps:
       - name: Checkout
@@ -109,6 +110,22 @@ jobs:
           name: unit-test-report
           path: app/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore
+
+      # Artifacts are the distribution channel for push builds. For manual runs we
+      # also place the binaries in dist/ so they can be fetched without the
+      # artifact storage API.
+      - name: Publish binaries into the repository (manual runs)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p dist
+          cp artifacts/fares-blur-debug.apk dist/fares-blur-debug.apk
+          [ -f artifacts/fares-blur-release.apk ] && cp artifacts/fares-blur-release.apk dist/fares-blur-release.apk || true
+          [ -f artifacts/fares-blur-release.aab ] && cp artifacts/fares-blur-release.aab dist/fares-blur-release.aab || true
+          git config user.name "fares-blur-ci"
+          git config user.email "ci@faresblur.invalid"
+          git add -f dist
+          git commit -m "artifacts: installable build ${GITHUB_SHA::7} [skip ci]" || echo "no changes"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Publish GitHub release on tag
         if: startsWith(github.ref, 'refs/tags/v')

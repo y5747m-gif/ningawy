@@ -121,7 +121,7 @@ object StringsAr : FaresStrings {
     override val videoEnable = "تمويه الفيديو الصريح"
     override val videoSampling = "فاصل أخذ العينات"
     override val videoSamplingHint =
-        "الفاصل يتكيّف مع فئة الجهاز والبطارية والحرارة. التمويه يبقى ثابتاً بين العينات، لذا prolongation الفاصل يزيد زمن الكشف لا زمن التعرّض."
+        "الفاصل يتكيّف مع فئة الجهاز والبطارية والحرارة. يبقى التمويه ثابتاً بين العينات، لذا فإن إطالة الفاصل تزيد زمن الكشف فقط، ولا تزيد زمن التعرّض."
     override val videoHold = "زمن التثبيت بعد الكشف"
 
     override val webTitle = "حماية المواقع"
