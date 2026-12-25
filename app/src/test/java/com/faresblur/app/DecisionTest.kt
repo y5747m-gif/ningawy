@@ -26,7 +26,14 @@ class DecisionTest {
     @Test
     fun `confidence below threshold is not protected`() {
         assertFalse(ProtectionDecision.shouldProtect(result(VisionCategory.EXPLICIT_NUDITY, 0.31f), 0.6f, 0.4f, false))
-        assertTrue(ProtectionDecision.shouldProtect(result(VisionCategory.EXPLICIT_NUDITY, 0.31f), 0.6f, 0.4f, true))
+        assertTrue(
+            ProtectionDecision.shouldProtect(
+                result(VisionCategory.EXPLICIT_NUDITY, 0.31f, uncertain = true),
+                0.6f,
+                0.4f,
+                protectUncertain = true,
+            ),
+        )
     }
 
     @Test
