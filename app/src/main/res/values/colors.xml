@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fares_background">#080A0E</color>
+    <color name="fares_surface">#151B26</color>
+    <color name="fares_accent">#0878FF</color>
+    <color name="fares_text">#F5F7FC</color>
+    <color name="ic_launcher_background">#080A0E</color>
+</resources>

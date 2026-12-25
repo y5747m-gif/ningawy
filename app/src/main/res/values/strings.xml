@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FARES BLUR</string>
+    <string name="accessibility_service_label">FARES BLUR – Content Protection</string>
+    <string name="accessibility_service_description">Detects the foreground app and explicit text in supported applications, then activates the protective blur layer. FARES BLUR never sends screen content off the device.</string>
+</resources>
