@@ -9,6 +9,26 @@ A native Android (Kotlin + Jetpack Compose) content-protection system that scree
 
 ---
 
+## Brand / الهوية البصرية
+
+The brand mark is the glowing winged **F** on void black (`assets/brand/logo-source.jpg`, the master artwork). Every surface derives from it — the website header/footer, favicons, Open Graph image, PWA icons, the Android launcher icon (legacy + adaptive + monochrome themed layer), the in-app splash logo, and both color themes (web tokens in `index.html`, `FaresPalette` + `res/values/colors.xml` in the app) — so the APK, the site, and the app always match.
+
+| Token | Value | From the artwork |
+|---|---|---|
+| Void black | `#000000` | background |
+| Deep navy | `#0A44B8` | smoke / shadow blues |
+| Electric blue | `#2693FF` | core glow |
+| Sky glow | `#54C8FF` | bright edges |
+| Ice highlight | `#A5DCFF` | white-hot rim light |
+
+Regenerate every derived asset (web + Android) from the master artwork with:
+
+```bash
+python3 tools/generate_brand_assets.py   # requires Pillow
+```
+
+---
+
 ## 1. Download / التحميل
 
 | Artifact | Where | Notes |

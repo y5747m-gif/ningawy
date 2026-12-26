@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Brand palette sampled from the FARES BLUR logo artwork
+     (assets/brand/logo-source.jpg): void black, deep navy, electric blue. -->
 <resources>
-    <color name="fares_background">#080A0E</color>
-    <color name="fares_surface">#151B26</color>
-    <color name="fares_accent">#0878FF</color>
+    <color name="fares_background">#000000</color>
+    <color name="fares_surface">#06142C</color>
+    <color name="fares_accent">#2693FF</color>
     <color name="fares_text">#F5F7FC</color>
-    <color name="ic_launcher_background">#080A0E</color>
+    <color name="ic_launcher_background">#000000</color>
 </resources>
