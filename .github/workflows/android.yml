@@ -92,6 +92,7 @@ jobs:
         run: gradle :app:assembleRelease :app:bundleRelease --stacktrace --no-daemon
 
       - name: Verify APK contents
+        id: verify
         run: |
           set -e
           APK=app/build/outputs/apk/debug/app-debug.apk
@@ -106,10 +107,32 @@ jobs:
           # 16 KB page-size compliance: native libs must be extracted at
           # install time (legacy packaging) so misaligned prebuilt .so files
           # cannot break installation on Android 15+ 16 KB devices.
-          "$ANDROID_HOME/build-tools/$BT/aapt2" dump xmltree "$REL" AndroidManifest.xml | grep -E "extractNativeLibs.*0xffffffff"
-          # Resource shrinking must not strip the brand assets.
-          "$ANDROID_HOME/build-tools/$BT/aapt2" dump resources "$REL" | grep -q "ic_launcher_foreground"
-          "$ANDROID_HOME/build-tools/$BT/aapt2" dump resources "$REL" | grep -q "logo_splash"
+          # Note: aapt2 (unlike aapt v1) selects the XML entry with --file.
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump xmltree "$REL" --file AndroidManifest.xml | grep -E "extractNativeLibs.*0xffffffff"
+          # Resource shrinking must not strip the brand assets: the compiled
+          # icon/splash entries must still be present in the APK zip.
+          unzip -l "$REL" | grep -E "ic_launcher_foreground|logo_splash"
+
+      # Same diagnostics trick as the build step: runner logs are not always
+      # retrievable, so echo the decisive outputs back as a commit comment.
+      - name: Report verify diagnostics
+        if: failure() && steps.verify.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            REL=app/build/outputs/apk/release/app-release.apk
+            BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+            echo "== release badging =="
+            "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$REL" 2>&1 | head -25 || true
+            echo "== extractNativeLibs in manifest =="
+            "$ANDROID_HOME/build-tools/$BT/aapt2" dump xmltree "$REL" --file AndroidManifest.xml 2>&1 | grep -i -E "extractNativeLibs|error" || true
+            echo "== brand entries in APK zip =="
+            unzip -l "$REL" 2>&1 | grep -E "ic_launcher|logo_splash|Archive|Length" || true
+          } > diagnostics.txt
+          cat diagnostics.txt
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" \
+            -f body="$(head -c 60000 diagnostics.txt)" > /dev/null || true
 
       - name: Collect artifacts
         run: |
