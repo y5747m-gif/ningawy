@@ -1,7 +1,6 @@
 package com.faresblur.app.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -36,6 +35,8 @@ data class FaresPalette(
     val surfaceHigh: Color,
     val accent: Color,
     val accentSecondary: Color,
+    val accentSoft: Color,
+    val accentDeep: Color,
     val textPrimary: Color,
     val textSecondary: Color,
     val border: Color,
@@ -45,70 +46,113 @@ data class FaresPalette(
 )
 
 val OledPalette = FaresPalette(
-    background = Color(0xFF080A0E),
-    backgroundElevated = Color(0xFF10141D),
-    surface = Color(0xFF151B26),
-    surfaceHigh = Color(0xFF1B2331),
-    accent = Color(0xFF0878FF),
-    accentSecondary = Color(0xFF27A8FF),
-    textPrimary = Color(0xFFF5F7FC),
-    textSecondary = Color(0xFF929CAB),
-    border = Color(0xFF252D3A),
-    success = Color(0xFF29D19B),
-    warning = Color(0xFFF2B94B),
-    danger = Color(0xFFFF5C6C),
+    background = Color(0xFF07090E),
+    backgroundElevated = Color(0xFF0E131D),
+    surface = Color(0xFF131B28),
+    surfaceHigh = Color(0xFF1B2434),
+    accent = Color(0xFF0B7BFF),
+    accentSecondary = Color(0xFF3FA9FF),
+    accentSoft = Color(0xFF8FCCFF),
+    accentDeep = Color(0xFF0457C8),
+    textPrimary = Color(0xFFF4F7FC),
+    textSecondary = Color(0xFF97A2B6),
+    border = Color(0xFF242F42),
+    success = Color(0xFF2BD9A0),
+    warning = Color(0xFFF5BC4C),
+    danger = Color(0xFFFF5F72),
 )
 
 val MidnightPalette = OledPalette.copy(
-    background = Color(0xFF0A0E16),
-    backgroundElevated = Color(0xFF131A26),
+    background = Color(0xFF0A0F18),
+    backgroundElevated = Color(0xFF121A29),
+    surface = Color(0xFF16202F),
+    surfaceHigh = Color(0xFF1F2A3D),
 )
 
 val LocalFaresPalette = staticCompositionLocalOf { OledPalette }
 
 private val FaresTypography = Typography(
+    displayMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 40.sp,
+        lineHeight = 47.sp,
+        letterSpacing = (-0.6).sp,
+    ),
     displaySmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 30.sp,
-        lineHeight = 36.sp,
+        fontSize = 32.sp,
+        lineHeight = 38.sp,
         letterSpacing = (-0.4).sp,
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.3).sp,
     ),
     headlineMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
+        fontSize = 23.sp,
+        lineHeight = 29.sp,
         letterSpacing = (-0.2).sp,
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
     ),
     titleLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
-        lineHeight = 24.sp,
+        fontSize = 19.sp,
+        lineHeight = 25.sp,
     ),
     titleMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Medium,
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+    ),
+    titleSmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 19.sp,
     ),
     bodyLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 23.sp,
+        fontSize = 16.sp,
+        lineHeight = 25.sp,
     ),
     bodyMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.5.sp,
-        lineHeight = 20.sp,
+        fontSize = 14.sp,
+        lineHeight = 21.sp,
+    ),
+    bodySmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.5.sp,
+        lineHeight = 18.sp,
     ),
     labelLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Medium,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.2.sp,
+    ),
+    labelMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.5.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.3.sp,
     ),
@@ -117,16 +161,16 @@ private val FaresTypography = Typography(
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
-        letterSpacing = 0.6.sp,
+        letterSpacing = 0.5.sp,
     ),
 )
 
 private val FaresShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
 
 @Composable
@@ -143,13 +187,19 @@ fun FaresTheme(
         onPrimaryContainer = palette.textPrimary,
         secondary = palette.accentSecondary,
         onSecondary = palette.background,
+        tertiary = palette.accentSoft,
+        tertiaryContainer = palette.accent.copy(alpha = 0.14f),
         background = palette.background,
         onBackground = palette.textPrimary,
         surface = palette.surface,
         onSurface = palette.textPrimary,
         surfaceVariant = palette.surfaceHigh,
         onSurfaceVariant = palette.textSecondary,
+        surfaceContainer = palette.surface,
+        surfaceContainerHigh = palette.surfaceHigh,
+        surfaceContainerHighest = palette.surfaceHigh.copy(alpha = 0.92f),
         outline = palette.border,
+        outlineVariant = palette.border.copy(alpha = 0.7f),
         error = palette.danger,
     )
 
@@ -160,6 +210,11 @@ fun FaresTheme(
             WindowCompat.setDecorFitsSystemWindows(window, false)
             window.statusBarColor = android.graphics.Color.TRANSPARENT
             window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            // Light icons: the bars float over our dark surfaces, so the
+            // default dark glyphs would be invisible against the background.
+            val insetsController = WindowCompat.getInsetsController(window, view)
+            insetsController.isAppearanceLightStatusBars = false
+            insetsController.isAppearanceLightNavigationBars = false
         }
     }
 
@@ -179,7 +234,3 @@ fun FaresTheme(
 /** Convenience accessor used by every screen. */
 val faresPalette: FaresPalette
     @Composable get() = LocalFaresPalette.current
-
-@Suppress("unused")
-@Composable
-private fun unusedDarkThemeHelper() = isSystemInDarkTheme()

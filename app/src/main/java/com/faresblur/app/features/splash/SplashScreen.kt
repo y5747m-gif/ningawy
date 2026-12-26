@@ -19,6 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -50,7 +53,15 @@ fun SplashScreen(strings: FaresStrings, onFinished: () -> Unit) {
         label = "pulse",
     )
 
+    var entered by remember { mutableStateOf(false) }
+    val entrance by animateFloatAsState(
+        targetValue = if (entered) 1f else 0.72f,
+        animationSpec = tween(650),
+        label = "splashIn",
+    )
+
     LaunchedEffect(Unit) {
+        entered = true
         delay(1250)
         onFinished()
     }

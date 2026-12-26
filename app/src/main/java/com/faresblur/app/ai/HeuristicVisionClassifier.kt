@@ -103,7 +103,7 @@ class HeuristicVisionClassifier(
             VisionCategory.SEXUAL_CONTENT to explicit * 0.85,
         )
 
-        val best = scores.entries.maxByOrNull { it.value }!!
+        val best = scores.entries.maxByOrNull { it.value } ?: scores.entries.first()
         val ordered = scores.values.sortedDescending()
         val margin = ordered[0] - ordered.getOrElse(1) { 0.0 }
 

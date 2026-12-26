@@ -100,6 +100,15 @@ class FaresVpnService : VpnService() {
     override fun onCreate() {
         super.onCreate()
         settingsRepository = container.settingsRepository
+        ioScope.launch {
+            try {
+                settingsRepository.settings.collect { latestSettings = it }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                FLog.w("Vpn", "settings collector stopped: ${error.message}")
+            }
+        }
         FaresNotifications.ensureChannels(this, FaresNotifications.stringsFor(this, container.currentLanguage()))
     }
 
@@ -217,17 +226,20 @@ class FaresVpnService : VpnService() {
             writeReply(datagram, response)
             blocked.incrementAndGet()
             _blockedCount.value = blocked.get()
-            runBlocking {
-                container.blocklistRepository.recordHit(query.name)
-                container.historyRepository.record(
-                    kind = EventKind.WEBSITE,
-                    action = ProtectionAction.BLOCKED,
-                    appPackage = com.faresblur.app.monitoring.ForegroundAppTracker.snapshot(),
-                    category = "DOMAIN",
-                    confidence = 1f,
-                    detail = query.name.take(80),
-                    throttleMillis = 2_000L,
-                )
+            // Recording touches disk/DB — keep it off the packet thread.
+            ioScope.launch {
+                runCatching { container.blocklistRepository.recordHit(query.name) }
+                runCatching {
+                    container.historyRepository.record(
+                        kind = EventKind.WEBSITE,
+                        action = ProtectionAction.BLOCKED,
+                        appPackage = com.faresblur.app.monitoring.ForegroundAppTracker.snapshot(),
+                        category = "DOMAIN",
+                        confidence = 1f,
+                        detail = query.name.take(80),
+                        throttleMillis = 2_000L,
+                    )
+                }
             }
             showBlockingPageIfUseful(settings, query.name)
             FLog.d("Vpn", "blocked ${query.name}")
