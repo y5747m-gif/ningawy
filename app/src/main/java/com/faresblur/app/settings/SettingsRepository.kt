@@ -10,6 +10,8 @@ import com.faresblur.app.core.FLog
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 
 private val Context.faresDataStore: DataStore<Preferences> by preferencesDataStore(name = "fares_settings")
@@ -25,6 +27,9 @@ private val Context.faresDataStore: DataStore<Preferences> by preferencesDataSto
 class SettingsRepository(private val context: Context) {
 
     private val key = stringPreferencesKey(FaresSettings.JSON_KEY)
+
+    /** Serialises read-transform-write cycles inside this process. */
+    private val writeMutex = Mutex()
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
@@ -32,31 +37,38 @@ class SettingsRepository(private val context: Context) {
     }
 
     val settings: Flow<FaresSettings> = context.faresDataStore.data.map { preferences ->
-        val raw = preferences[key]
-        if (raw.isNullOrBlank()) {
-            FaresSettings()
-        } else {
-            runCatching { json.decodeFromString<FaresSettings>(raw) }.getOrElse { error ->
-                FLog.e(SCOPE, "settings decode failed: ${error.message}")
-                FaresSettings()
-            }
-        }
+        decode(preferences[key])
     }
 
     suspend fun current(): FaresSettings = settings.first()
 
+    /**
+     * Read-transform-write serialised by [writeMutex]. The previous
+     * implementation read the current value and wrote it back in a
+     * separate transaction, so two overlapping updates (e.g. rapid
+     * toggle taps from two screens) silently lost one of the writes.
+     * All writes flow through this single repository instance, so the
+     * mutex makes the cycle atomic within the process.
+     */
     suspend fun update(transform: (FaresSettings) -> FaresSettings): FaresSettings {
-        var updated = current()
-        context.faresDataStore.edit { preferences ->
-            updated = transform(updated)
-            preferences[key] = json.encodeToString(FaresSettings.serializer(), updated)
+        return writeMutex.withLock {
+            val next = transform(current())
+            replace(next)
+            next
         }
-        return updated
     }
 
     suspend fun replace(settings: FaresSettings) {
         context.faresDataStore.edit { preferences ->
             preferences[key] = json.encodeToString(FaresSettings.serializer(), settings)
+        }
+    }
+
+    private fun decode(raw: String?): FaresSettings {
+        if (raw.isNullOrBlank()) return FaresSettings()
+        return runCatching { json.decodeFromString<FaresSettings>(raw) }.getOrElse { error ->
+            FLog.e(SCOPE, "settings decode failed: ${error.message}")
+            FaresSettings()
         }
     }
 

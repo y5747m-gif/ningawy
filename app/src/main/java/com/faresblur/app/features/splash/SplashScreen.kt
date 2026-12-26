@@ -2,6 +2,7 @@ package com.faresblur.app.features.splash
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -19,6 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -26,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -50,7 +55,15 @@ fun SplashScreen(strings: FaresStrings, onFinished: () -> Unit) {
         label = "pulse",
     )
 
+    var entered by remember { mutableStateOf(false) }
+    val entrance by animateFloatAsState(
+        targetValue = if (entered) 1f else 0.72f,
+        animationSpec = tween(650),
+        label = "splashIn",
+    )
+
     LaunchedEffect(Unit) {
+        entered = true
         delay(1250)
         onFinished()
     }
@@ -67,7 +80,15 @@ fun SplashScreen(strings: FaresStrings, onFinished: () -> Unit) {
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.graphicsLayer {
+                scaleX = entrance
+                scaleY = entrance
+                alpha = entrance.coerceIn(0f, 1f)
+            },
+        ) {
             Canvas(modifier = Modifier.size(132.dp)) {
                 val w = size.width
                 val h = size.height

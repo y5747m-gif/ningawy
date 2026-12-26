@@ -1116,6 +1116,7 @@
       <nav class="nav" id="nav" aria-label="روابط الصفحة">
         <a href="#features" data-en="Features" data-ar="المزايا">المزايا</a>
         <a href="#how" data-en="How it works" data-ar="كيف يعمل">كيف يعمل</a>
+        <a href="#try" data-en="Live demo" data-ar="تجربة حيّة">تجربة حيّة</a>
         <a href="#truth" data-en="Honest limits" data-ar="الحدود بصراحة">الحدود بصراحة</a>
         <a href="#privacy" data-en="Privacy" data-ar="الخصوصية">الخصوصية</a>
         <a href="#faq" data-en="FAQ" data-ar="الأسئلة">الأسئلة</a>
@@ -1455,6 +1456,29 @@
             <h3 data-en="Watch the real status" data-ar="راقب الحالة الحقيقية">راقب الحالة الحقيقية</h3>
             <p data-en="The dashboard shows every layer live. If something degrades, it tells you why instead of pretending to be safe." data-ar="لوحة التحكم تعرض كل طبقة لحظياً. وإذا تعطّل شيء ما، تخبرك بالسبب بدل أن تدّعي الأمان.">لوحة التحكم تعرض كل طبقة لحظياً. وإذا تعطّل شيء ما، تخبرك بالسبب بدل أن تدّعي الأمان.</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Link preview demo ================= -->
+    <section class="section" id="try">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker" data-en="LIVE DEMO" data-ar="تجربة حيّة">تجربة حيّة</span>
+          <h2 data-en="Paste any link — the site card appears" data-ar="الصق أي رابط — تظهر بطاقة الموقع">الصق أي رابط — تظهر بطاقة الموقع</h2>
+          <p data-en="Type or paste any website link in the field below and its identity card appears right away: logo, title and a short description. The very same card works in any other text field on this page." data-ar="اكتب أو الصق رابط أي موقع في الخانة أدناه، وستظهر بطاقته التعريفية فوراً: شعاره وعنوانه ووصفه المختصر. وتعمل البطاقة نفسها في أي خانة كتابة أخرى في هذه الصفحة.">اكتب أو الصق رابط أي موقع في الخانة أدناه، وستظهر بطاقته التعريفية فوراً: شعاره وعنوانه ووصفه المختصر. وتعمل البطاقة نفسها في أي خانة كتابة أخرى في هذه الصفحة.</p>
+        </div>
+
+        <div class="linklab reveal">
+          <label class="linklab-label" for="linkInput" data-en="Website link" data-ar="رابط الموقع">رابط الموقع</label>
+          <input class="linklab-input" id="linkInput" type="text" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com" aria-describedby="linkHint" />
+          <p class="linklab-hint" id="linkHint" data-en="Try pasting a news article, a store, or your favourite site — the card appears under the field." data-ar="جرّب لصق رابط مقال أو متجر أو موقعك المفضل — ستظهر البطاقة أسفل الخانة مباشرة.">جرّب لصق رابط مقال أو متجر أو موقعك المفضل — ستظهر البطاقة أسفل الخانة مباشرة.</p>
+          <div class="linklab-chips">
+            <span class="linklab-chips-label" data-en="Or tap one:" data-ar="أو انقر أحدها:">أو انقر أحدها:</span>
+            <button type="button" class="linklab-chip" data-link="https://www.wikipedia.org">wikipedia.org</button>
+            <button type="button" class="linklab-chip" data-link="https://github.com">github.com</button>
+            <button type="button" class="linklab-chip" data-link="https://example.com">example.com</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1818,6 +1842,311 @@
 
       var year = document.getElementById('year');
       if (year) year.textContent = new Date().getFullYear();
+    })();
+  </script>
+
+  <script>
+    /* ============================================================
+       Link preview cards
+       A website identity card appears under ANY text field as
+       soon as the field contains a link: logo, title, short
+       description and domain. Metadata is fetched via the
+       Microlink API, with a favicon-service fallback.
+       ============================================================ */
+    (function () {
+      'use strict';
+
+      var STRINGS = {
+        ar: {
+          loading: 'جارٍ جلب معلومات الموقع…',
+          visit: 'فتح الموقع في تبويب جديد'
+        },
+        en: {
+          loading: 'Fetching site info…',
+          visit: 'Open the site in a new tab'
+        }
+      };
+
+      function langKey() {
+        return document.documentElement.lang === 'en' ? 'en' : 'ar';
+      }
+      function t(key) { return STRINGS[langKey()][key]; }
+
+      var URL_RE = /(https?:\/\/[^\s"'<>]+|(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/[^\s"'<>]*)?)/;
+      var EXT_ICON =
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M7 17L17 7" /><path d="M8 7h9v9" /></svg>';
+
+      var cache = {};
+      var pending = {};
+      var fieldState = new WeakMap();
+
+      function extractUrl(value) {
+        if (!value) return null;
+        var match = value.match(URL_RE);
+        if (!match) return null;
+        var raw = match[1].replace(/[.,;:!?)\]]+$/, '');
+        var withScheme = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+        try {
+          var parsed = new URL(withScheme);
+          if (!parsed.hostname || parsed.hostname.indexOf('.') === -1) return null;
+          return parsed.href;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function faviconFor(hostname) {
+        return 'https://www.google.com/s2/favicons?domain=' +
+          encodeURIComponent(hostname) + '&sz=128';
+      }
+
+      function hostnameOf(url) {
+        try { return new URL(url).hostname; } catch (e) { return url; }
+      }
+
+      function basicMeta(url) {
+        var hostname = hostnameOf(url);
+        return {
+          url: url,
+          hostname: hostname,
+          title: hostname,
+          description: '',
+          image: '',
+          logo: faviconFor(hostname)
+        };
+      }
+
+      function fetchMeta(url) {
+        if (cache[url]) return Promise.resolve(cache[url]);
+        if (pending[url]) return pending[url];
+
+        var controller = null;
+        var timer = null;
+        var options;
+        if (typeof AbortController !== 'undefined') {
+          controller = new AbortController();
+          timer = setTimeout(function () { controller.abort(); }, 9000);
+          options = { signal: controller.signal };
+        }
+
+        var request = fetch(
+          'https://api.microlink.io?url=' + encodeURIComponent(url),
+          options
+        )
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (json) {
+            var data = json && json.data ? json.data : null;
+            if (!data) return basicMeta(url);
+            var hostname = hostnameOf(url);
+            return {
+              url: url,
+              hostname: hostname,
+              title: data.title || data.publisher || hostname,
+              description: data.description || '',
+              image: (data.image && data.image.url) || '',
+              logo: (data.logo && data.logo.url) || faviconFor(hostname)
+            };
+          })
+          .catch(function () { return basicMeta(url); })
+          .then(function (meta) {
+            if (timer) clearTimeout(timer);
+            cache[url] = meta;
+            delete pending[url];
+            return meta;
+          });
+
+        pending[url] = request;
+        return request;
+      }
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+      }
+
+      function setLetterAvatar(avatar, hostname) {
+        avatar.textContent = '';
+        var clean = (hostname || '?').replace(/^www\./i, '');
+        avatar.appendChild(el('span', 'site-card-avatar-letter', clean.charAt(0).toUpperCase()));
+      }
+
+      function renderLoading(slot) {
+        slot.textContent = '';
+        var card = el('div', 'site-card');
+        card.appendChild(el('span', 'sk sk-avatar'));
+        var body = el('span', 'site-card-body');
+        body.appendChild(el('span', 'sk sk-title'));
+        body.appendChild(el('span', 'sk sk-desc'));
+        body.appendChild(el('span', 'sk sk-desc short'));
+        body.appendChild(el('span', 'sk sk-meta'));
+        card.appendChild(body);
+        var note = el('span', 'sr-only site-card-loading-text', t('loading'));
+        note.setAttribute('role', 'status');
+        card.appendChild(note);
+        slot.appendChild(card);
+      }
+
+      function renderCard(slot, meta) {
+        slot.textContent = '';
+
+        var card = el('a', 'site-card');
+        card.href = meta.url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        card.title = t('visit');
+        card.setAttribute('data-site-card', '');
+
+        var avatar = el('span', 'site-card-avatar');
+        avatar.setAttribute('aria-hidden', 'true');
+        if (meta.logo) {
+          var img = document.createElement('img');
+          img.src = meta.logo;
+          img.alt = '';
+          img.loading = 'lazy';
+          img.referrerPolicy = 'no-referrer';
+          img.addEventListener('error', function () { setLetterAvatar(avatar, meta.hostname); });
+          avatar.appendChild(img);
+        } else {
+          setLetterAvatar(avatar, meta.hostname);
+        }
+        card.appendChild(avatar);
+
+        var body = el('span', 'site-card-body');
+
+        var title = el('span', 'site-card-title', meta.title);
+        title.dir = 'auto';
+        body.appendChild(title);
+
+        if (meta.description) {
+          var desc = el('span', 'site-card-desc', meta.description);
+          desc.dir = 'auto';
+          body.appendChild(desc);
+        }
+
+        var metaRow = el('span', 'site-card-meta');
+        var host = el('span', null, meta.hostname);
+        host.setAttribute('dir', 'ltr');
+        metaRow.appendChild(host);
+        metaRow.insertAdjacentHTML('beforeend', EXT_ICON);
+        body.appendChild(metaRow);
+        card.appendChild(body);
+
+        if (meta.image) {
+          var thumb = document.createElement('img');
+          thumb.className = 'site-card-thumb';
+          thumb.src = meta.image;
+          thumb.alt = '';
+          thumb.loading = 'lazy';
+          thumb.referrerPolicy = 'no-referrer';
+          thumb.addEventListener('error', function () { thumb.remove(); });
+          card.appendChild(thumb);
+        }
+
+        slot.appendChild(card);
+      }
+
+      function isTextField(node) {
+        if (!node || node.nodeType !== 1) return false;
+        if (node.tagName === 'TEXTAREA') return true;
+        if (node.tagName !== 'INPUT') return false;
+        var type = (node.type || 'text').toLowerCase();
+        return ['text', 'url', 'search', 'email', 'tel', ''].indexOf(type) !== -1;
+      }
+
+      function ensureSlot(field) {
+        var st = fieldState.get(field);
+        if (!st) {
+          st = { slot: null, url: null, timer: null, token: 0 };
+          fieldState.set(field, st);
+        }
+        if (!st.slot || !document.contains(st.slot)) {
+          var slot = document.createElement('div');
+          slot.className = 'site-card-slot';
+          slot.setAttribute('aria-live', 'polite');
+          field.insertAdjacentElement('afterend', slot);
+          st.slot = slot;
+        }
+        return st;
+      }
+
+      function clearField(field) {
+        var st = fieldState.get(field);
+        if (!st) return;
+        if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+        st.token += 1;
+        st.url = null;
+        if (st.slot) {
+          st.slot.remove();
+          st.slot = null;
+        }
+      }
+
+      function handleField(field) {
+        var url = extractUrl(field.value);
+        if (!url) { clearField(field); return; }
+
+        var st = ensureSlot(field);
+        if (st.url === url) return;
+        st.url = url;
+        st.token += 1;
+        var token = st.token;
+
+        if (cache[url]) {
+          renderCard(st.slot, cache[url]);
+          return;
+        }
+
+        renderLoading(st.slot);
+        if (st.timer) clearTimeout(st.timer);
+        st.timer = setTimeout(function () {
+          fetchMeta(url).then(function (meta) {
+            if (st.token !== token || st.url !== url) return;
+            if (!st.slot || !document.contains(st.slot)) return;
+            renderCard(st.slot, meta);
+          });
+        }, 450);
+      }
+
+      // Works for every text field on the page — present or future.
+      document.addEventListener('input', function (e) {
+        if (isTextField(e.target)) handleField(e.target);
+      });
+      document.addEventListener('paste', function (e) {
+        if (isTextField(e.target)) {
+          var field = e.target;
+          setTimeout(function () { handleField(field); }, 0);
+        }
+      });
+
+      // Keep card strings in sync when the page language is toggled.
+      if (typeof MutationObserver !== 'undefined') {
+        var observer = new MutationObserver(function () {
+          var cards = document.querySelectorAll('[data-site-card]');
+          for (var i = 0; i < cards.length; i++) cards[i].title = t('visit');
+          var notes = document.querySelectorAll('.site-card-loading-text');
+          for (var j = 0; j < notes.length; j++) notes[j].textContent = t('loading');
+        });
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['lang']
+        });
+      }
+
+      // Demo chips fill the example field.
+      var demoInput = document.getElementById('linkInput');
+      var chips = document.querySelectorAll('.linklab-chip');
+      for (var c = 0; c < chips.length; c++) {
+        chips[c].addEventListener('click', function () {
+          if (!demoInput) return;
+          demoInput.value = this.getAttribute('data-link') || '';
+          demoInput.dispatchEvent(new Event('input', { bubbles: true }));
+          demoInput.focus();
+        });
+      }
     })();
   </script>
 </body>

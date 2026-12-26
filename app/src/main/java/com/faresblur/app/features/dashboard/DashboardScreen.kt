@@ -6,6 +6,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,6 +30,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Shield
@@ -45,6 +50,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -359,80 +368,171 @@ private fun ProtectionHero(
         animationSpec = infiniteRepeatable(tween(1800), RepeatMode.Reverse),
         label = "glow",
     )
+    val progress by animateFloatAsState(
+        targetValue = if (totalLayers <= 0) 0f else healthyLayers.toFloat() / totalLayers.toFloat(),
+        animationSpec = tween(900),
+        label = "layerProgress",
+    )
+    val shape = MaterialTheme.shapes.large
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
+            .clip(shape)
             .background(
                 Brush.linearGradient(
                     listOf(
-                        palette.surface,
-                        palette.accent.copy(alpha = if (enabled) 0.16f * glow else 0.05f),
+                        palette.surfaceHigh.copy(alpha = 0.85f),
+                        palette.accent.copy(alpha = if (enabled) 0.20f * glow else 0.06f),
                     ),
                 ),
             )
             .border(
                 1.dp,
-                if (enabled) palette.accent.copy(alpha = 0.45f) else palette.border,
-                MaterialTheme.shapes.large,
+                if (enabled) {
+                    Brush.linearGradient(listOf(palette.accent.copy(alpha = 0.55f), palette.border))
+                } else {
+                    Brush.linearGradient(listOf(palette.border, palette.border))
+                },
+                shape,
             )
             .padding(20.dp),
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(46.dp)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(palette.accent.copy(alpha = if (enabled) 0.22f else 0.10f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Outlined.Shield,
-                        contentDescription = null,
-                        tint = if (enabled) palette.accentSecondary else palette.textSecondary,
-                        modifier = Modifier.size(24.dp),
-                    )
+                // Animated health ring wrapped around the shield emblem.
+                Box(modifier = Modifier.size(86.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val strokeWidth = 5.dp.toPx()
+                        val inset = strokeWidth / 2f + 1.dp.toPx()
+                        val arcSize = Size(size.width - inset * 2, size.height - inset * 2)
+                        drawArc(
+                            color = palette.border,
+                            startAngle = -90f,
+                            sweepAngle = 360f,
+                            useCenter = false,
+                            topLeft = Offset(inset, inset),
+                            size = arcSize,
+                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                        )
+                        if (progress > 0f) {
+                            drawArc(
+                                brush = Brush.sweepGradient(
+                                    listOf(palette.accentSecondary, palette.accent),
+                                ),
+                                startAngle = -90f,
+                                sweepAngle = 360f * progress.coerceIn(0f, 1f),
+                                useCenter = false,
+                                topLeft = Offset(inset, inset),
+                                size = arcSize,
+                                style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                            )
+                        }
+                    }
+                    Box(
+                        Modifier
+                            .size(58.dp)
+                            .clip(RoundedCornerShape(19.dp))
+                            .background(palette.accent.copy(alpha = if (enabled) 0.20f else 0.08f))
+                            .border(
+                                1.dp,
+                                palette.accent.copy(alpha = if (enabled) 0.35f else 0.15f),
+                                RoundedCornerShape(19.dp),
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Outlined.Shield,
+                            contentDescription = null,
+                            tint = if (enabled) palette.accentSoft else palette.textSecondary,
+                            modifier = Modifier.size(28.dp),
+                        )
+                    }
                 }
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = if (enabled) strings.dashProtectionOn else strings.dashProtectionOff,
                         style = MaterialTheme.typography.headlineMedium,
                         color = palette.textPrimary,
+                        fontWeight = FontWeight.Bold,
                     )
-                    Text(
-                        text = "$healthyLayers/$totalLayers · ${if (captureRunning) strings.dashHealthy else strings.dashDegraded}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.textSecondary,
-                    )
+                    Spacer(Modifier.height(7.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        StatusPill(
+                            text = if (enabled) strings.commonOn else strings.commonOff,
+                            tone = if (enabled) PillTone.ACTIVE else PillTone.WARNING,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "$healthyLayers/$totalLayers " +
+                                if (captureRunning) strings.dashHealthy else strings.dashDegraded,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = palette.textSecondary,
+                        )
+                    }
                 }
-                StatusPill(
-                    text = if (enabled) strings.commonOn else strings.commonOff,
-                    tone = if (enabled) PillTone.ACTIVE else PillTone.WARNING,
-                )
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Text(
                 text = strings.dashHeroHint,
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.textSecondary,
             )
-            Spacer(Modifier.height(16.dp))
-            Button(
-                onClick = { onToggle(!enabled) },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (enabled) palette.surfaceHigh else palette.accent,
-                ),
-            ) {
-                Text(
-                    text = if (enabled) strings.dashDisable else strings.dashEnable,
-                    color = if (enabled) palette.textPrimary else Color.White,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
+            Spacer(Modifier.height(18.dp))
+            val buttonShape = RoundedCornerShape(16.dp)
+            if (enabled) {
+                Button(
+                    onClick = { onToggle(false) },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = buttonShape,
+                    border = BorderStroke(1.dp, palette.border),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.surfaceHigh,
+                        contentColor = palette.textPrimary,
+                    ),
+                ) {
+                    Icon(
+                        Icons.Outlined.PowerSettingsNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = strings.dashDisable,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            } else {
+                Button(
+                    onClick = { onToggle(true) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(palette.accentDeep, palette.accent, palette.accentSecondary),
+                            ),
+                            buttonShape,
+                        ),
+                    shape = buttonShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = Color.White,
+                    ),
+                ) {
+                    Icon(
+                        Icons.Outlined.PowerSettingsNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = strings.dashEnable,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
     }
@@ -441,21 +541,34 @@ private fun ProtectionHero(
 @Composable
 private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val palette = faresPalette
+    val shape = MaterialTheme.shapes.medium
     Column(
         modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(palette.surface)
-            .border(1.dp, palette.border, MaterialTheme.shapes.medium)
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(listOf(palette.surface, palette.backgroundElevated)),
+            )
+            .border(1.dp, palette.border, shape)
             .clickable { onClick() }
-            .padding(vertical = 14.dp),
+            .padding(vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, contentDescription = label, tint = palette.accentSecondary, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.height(6.dp))
+        Box(
+            Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(13.dp))
+                .background(palette.accent.copy(alpha = 0.13f))
+                .border(1.dp, palette.accent.copy(alpha = 0.28f), RoundedCornerShape(13.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = label, tint = palette.accentSoft, modifier = Modifier.size(21.dp))
+        }
+        Spacer(Modifier.height(9.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = palette.textSecondary,
+            style = MaterialTheme.typography.titleSmall,
+            color = palette.textPrimary,
+            fontWeight = FontWeight.Medium,
         )
     }
 }
