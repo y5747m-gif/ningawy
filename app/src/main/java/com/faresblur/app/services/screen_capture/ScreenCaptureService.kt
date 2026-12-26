@@ -79,12 +79,20 @@ class ScreenCaptureService : Service() {
                 } else {
                     0
                 }
-                ServiceCompat.startForeground(
-                    this,
-                    FaresNotifications.ID_CAPTURE,
-                    FaresNotifications.captureNotification(this, strings),
-                    type,
-                )
+                val foregrounded = runCatching {
+                    ServiceCompat.startForeground(
+                        this,
+                        FaresNotifications.ID_CAPTURE,
+                        FaresNotifications.captureNotification(this, strings),
+                        type,
+                    )
+                }.onFailure { FLog.e("ScreenCapture", "startForeground rejected: ${it.message}") }.isSuccess
+                if (!foregrounded) {
+                    // Without foreground promotion the OS would throw when we
+                    // call getMediaProjection(); stop instead of crashing.
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
 
                 val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
                 @Suppress("DEPRECATION")

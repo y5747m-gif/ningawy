@@ -69,26 +69,43 @@ class ProtectionForegroundService : Service() {
             }
         }
 
-        isRunning = true
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         } else {
             0
         }
-        ServiceCompat.startForeground(
-            this,
-            FaresNotifications.ID_PROTECTION,
-            FaresNotifications.protectionNotification(
+        // Android 15 caps dataSync foreground time per day and can reject the
+        // promotion; never let that rejection crash the process.
+        val foregrounded = runCatching {
+            ServiceCompat.startForeground(
                 this,
-                FaresNotifications.stringsFor(this, container.currentLanguage()),
-                active = true,
-                detail = null,
-            ),
-            type,
-        )
+                FaresNotifications.ID_PROTECTION,
+                FaresNotifications.protectionNotification(
+                    this,
+                    FaresNotifications.stringsFor(this, container.currentLanguage()),
+                    active = true,
+                    detail = null,
+                ),
+                type,
+            )
+        }.onFailure { FLog.e(SCOPE, "startForeground rejected: ${it.message}") }.isSuccess
+        if (!foregrounded) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        isRunning = true
         startHealthLoop()
         FLog.i(SCOPE, "protection host started")
         return START_STICKY
+    }
+
+    /**
+     * Called by Android 15 when the dataSync foreground-time quota for the day
+     * is exhausted. Stop cleanly instead of being force-stopped by the system.
+     */
+    override fun onTimeout(startId: Int) {
+        FLog.w(SCOPE, "dataSync foreground quota reached; stopping host")
+        stopSelf()
     }
 
     private fun startHealthLoop() {

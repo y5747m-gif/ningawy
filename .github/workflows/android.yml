@@ -37,6 +37,19 @@ jobs:
           gradle-version: '8.11.1'
           cache-read-only: false
 
+      # Every artifact we ship (debug APK, and the release APK/AAB that fall
+      # back to the debug certificate) must be signed with the SAME key.
+      # A fresh runner would otherwise mint a new debug keystore each run and
+      # Android would reject installing an update over the previous build
+      # (INSTALL_FAILED_UPDATE_INCOMPATIBLE / signature mismatch). Caching the
+      # generated debug keystore under a fixed key keeps the signing identity
+      # stable across CI runs. Bump the suffix only to intentionally rotate.
+      - name: Restore stable debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fares-blur-debug-keystore-v1
+
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
@@ -72,8 +85,10 @@ jobs:
         if: steps.build.outcome == 'failure'
         run: exit 1
 
+      # No continue-on-error here: the published download links point at the
+      # release APK, so a broken release build must fail loudly instead of
+      # silently shipping only the debug artifact.
       - name: Build release APK + AAB
-        continue-on-error: true
         run: gradle :app:assembleRelease :app:bundleRelease --stacktrace --no-daemon
 
       - name: Verify APK contents
@@ -83,6 +98,11 @@ jobs:
           ls -la "$APK"
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | head -12
+          # The release APK is the one the website links to; it must exist,
+          # carry a launcher icon, and declare a sane min/target SDK.
+          REL=app/build/outputs/apk/release/app-release.apk
+          ls -la "$REL"
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$REL" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|application-icon-|launchable-activity:)"
 
       - name: Collect artifacts
         run: |
