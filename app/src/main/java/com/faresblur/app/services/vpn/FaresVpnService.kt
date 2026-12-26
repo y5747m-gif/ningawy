@@ -13,10 +13,17 @@ import com.faresblur.app.database.ProtectionAction
 import com.faresblur.app.network.DnsMessage
 import com.faresblur.app.network.SafeSearchPolicy
 import com.faresblur.app.services.protection_manager.FaresNotifications
+import com.faresblur.app.settings.FaresSettings
 import com.faresblur.app.settings.SettingsRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -91,6 +98,15 @@ class FaresVpnService : VpnService() {
     private val writeLock = Any()
     private val running = AtomicBoolean(false)
     private val executor = Executors.newFixedThreadPool(3)
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /**
+     * Latest settings snapshot, kept fresh by a collector. The packet path
+     * reads this volatile field instead of blocking on DataStore for every
+     * single DNS query (the previous behaviour stalled lookups under load).
+     */
+    @Volatile
+    private var latestSettings: FaresSettings = FaresSettings()
     private val blocked = AtomicLong()
     private val forwarded = AtomicLong()
 
@@ -214,7 +230,7 @@ class FaresVpnService : VpnService() {
         val query = DnsMessage.parse(datagram.payload) ?: return
         if (query.isResponse) return
 
-        val settings = runBlocking { runCatching { settingsRepository.current() }.getOrNull() } ?: return
+        val settings = latestSettings
 
         // 1) blocked domain
         if (settings.websiteFilterEnabled && container.blocklistRepository.isBlocked(query.name)) {
@@ -357,6 +373,7 @@ class FaresVpnService : VpnService() {
 
     override fun onDestroy() {
         stopTunnel("service destroyed")
+        ioScope.cancel()
         super.onDestroy()
     }
 

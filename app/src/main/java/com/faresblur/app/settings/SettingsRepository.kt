@@ -5,13 +5,13 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.core.toMutablePreferences
-import androidx.datastore.preferences.core.toPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.faresblur.app.core.FLog
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 
 private val Context.faresDataStore: DataStore<Preferences> by preferencesDataStore(name = "fares_settings")
@@ -27,6 +27,9 @@ private val Context.faresDataStore: DataStore<Preferences> by preferencesDataSto
 class SettingsRepository(private val context: Context) {
 
     private val key = stringPreferencesKey(FaresSettings.JSON_KEY)
+
+    /** Serialises read-transform-write cycles inside this process. */
+    private val writeMutex = Mutex()
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
@@ -40,22 +43,19 @@ class SettingsRepository(private val context: Context) {
     suspend fun current(): FaresSettings = settings.first()
 
     /**
-     * Atomic read-transform-write. The previous implementation read the
-     * current value first (`current()`) and wrote it back in a separate
-     * transaction, so two overlapping updates (e.g. rapid toggle taps from
-     * two screens) silently lost one of the writes. [updateData] runs the
-     * transform inside the store's own lock instead.
+     * Read-transform-write serialised by [writeMutex]. The previous
+     * implementation read the current value and wrote it back in a
+     * separate transaction, so two overlapping updates (e.g. rapid
+     * toggle taps from two screens) silently lost one of the writes.
+     * All writes flow through this single repository instance, so the
+     * mutex makes the cycle atomic within the process.
      */
     suspend fun update(transform: (FaresSettings) -> FaresSettings): FaresSettings {
-        var updated: FaresSettings? = null
-        context.faresDataStore.updateData { preferences ->
-            val next = transform(decode(preferences[key]))
-            updated = next
-            preferences.toMutablePreferences().apply {
-                this[key] = json.encodeToString(FaresSettings.serializer(), next)
-            }.toPreferences()
+        return writeMutex.withLock {
+            val next = transform(current())
+            replace(next)
+            next
         }
-        return updated ?: current()
     }
 
     suspend fun replace(settings: FaresSettings) {
