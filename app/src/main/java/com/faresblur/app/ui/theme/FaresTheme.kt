@@ -45,28 +45,33 @@ data class FaresPalette(
     val danger: Color,
 )
 
+// Palette sampled from the FARES BLUR logo artwork
+// (assets/brand/logo-source.jpg): the glowing winged "F" is electric blue
+// (#2693FF core, #54C8FF sky edge, #A5DCFF ice highlight, #0A44B8 deep navy)
+// on a pure-black void with deep-navy smoke. Keep in sync with the website
+// tokens in index.html and with res/values/colors.xml.
 val OledPalette = FaresPalette(
-    background = Color(0xFF07090E),
-    backgroundElevated = Color(0xFF0E131D),
-    surface = Color(0xFF131B28),
-    surfaceHigh = Color(0xFF1B2434),
-    accent = Color(0xFF0B7BFF),
-    accentSecondary = Color(0xFF3FA9FF),
-    accentSoft = Color(0xFF8FCCFF),
-    accentDeep = Color(0xFF0457C8),
+    background = Color(0xFF000000),
+    backgroundElevated = Color(0xFF030B1D),
+    surface = Color(0xFF06142C),
+    surfaceHigh = Color(0xFF0A1E40),
+    accent = Color(0xFF2693FF),
+    accentSecondary = Color(0xFF54C8FF),
+    accentSoft = Color(0xFFA5DCFF),
+    accentDeep = Color(0xFF0A44B8),
     textPrimary = Color(0xFFF4F7FC),
     textSecondary = Color(0xFF97A2B6),
-    border = Color(0xFF242F42),
+    border = Color(0xFF16305E),
     success = Color(0xFF2BD9A0),
     warning = Color(0xFFF5BC4C),
     danger = Color(0xFFFF5F72),
 )
 
 val MidnightPalette = OledPalette.copy(
-    background = Color(0xFF0A0F18),
-    backgroundElevated = Color(0xFF121A29),
-    surface = Color(0xFF16202F),
-    surfaceHigh = Color(0xFF1F2A3D),
+    background = Color(0xFF01040F),
+    backgroundElevated = Color(0xFF050E24),
+    surface = Color(0xFF081A36),
+    surfaceHigh = Color(0xFF0D2547),
 )
 
 val LocalFaresPalette = staticCompositionLocalOf { OledPalette }

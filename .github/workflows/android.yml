@@ -37,6 +37,19 @@ jobs:
           gradle-version: '8.11.1'
           cache-read-only: false
 
+      # Every artifact we ship (debug APK, and the release APK/AAB that fall
+      # back to the debug certificate) must be signed with the SAME key.
+      # A fresh runner would otherwise mint a new debug keystore each run and
+      # Android would reject installing an update over the previous build
+      # (INSTALL_FAILED_UPDATE_INCOMPATIBLE / signature mismatch). Caching the
+      # generated debug keystore under a fixed key keeps the signing identity
+      # stable across CI runs. Bump the suffix only to intentionally rotate.
+      - name: Restore stable debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fares-blur-debug-keystore-v1
+
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
@@ -72,17 +85,58 @@ jobs:
         if: steps.build.outcome == 'failure'
         run: exit 1
 
+      # No continue-on-error here: the published download links point at the
+      # release APK, so a broken release build must fail loudly instead of
+      # silently shipping only the debug artifact.
       - name: Build release APK + AAB
-        continue-on-error: true
         run: gradle :app:assembleRelease :app:bundleRelease --stacktrace --no-daemon
 
       - name: Verify APK contents
+        id: verify
         run: |
           set -e
           APK=app/build/outputs/apk/debug/app-debug.apk
           ls -la "$APK"
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | head -12
+          # The release APK is the one the website links to; it must exist,
+          # carry a launcher icon, and declare a sane min/target SDK.
+          REL=app/build/outputs/apk/release/app-release.apk
+          ls -la "$REL"
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$REL" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|application-icon-|launchable-activity:)"
+          # 16 KB page-size compliance: native libs must be extracted at
+          # install time (legacy packaging) so misaligned prebuilt .so files
+          # cannot break installation on Android 15+ 16 KB devices.
+          # Note: aapt2 (unlike aapt v1) selects the XML entry with --file and
+          # prints booleans as "=true".
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump xmltree "$REL" --file AndroidManifest.xml | grep -E "extractNativeLibs.*=true"
+          # Resource shrinking must not strip the brand assets. Release APKs
+          # use shortened resource paths (res/BW.xml), so assert on the
+          # logical resource-table names instead of zip entry names.
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump resources "$REL" | grep -E "drawable/(ic_launcher_foreground|ic_launcher_foreground_mono|logo_splash)"
+
+      # Same diagnostics trick as the build step: runner logs are not always
+      # retrievable, so echo the decisive outputs back as a commit comment.
+      - name: Report verify diagnostics
+        if: failure() && steps.verify.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            REL=app/build/outputs/apk/release/app-release.apk
+            BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+            echo "== release badging =="
+            "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$REL" 2>&1 | head -25 || true
+            echo "== extractNativeLibs in manifest =="
+            "$ANDROID_HOME/build-tools/$BT/aapt2" dump xmltree "$REL" --file AndroidManifest.xml 2>&1 | grep -i -E "extractNativeLibs|error" || true
+            echo "== brand resources (logical names) =="
+            "$ANDROID_HOME/build-tools/$BT/aapt2" dump resources "$REL" 2>&1 | grep -E "drawable/(ic_launcher_foreground|logo_splash)" || true
+            echo "== APK zip icon entries =="
+            unzip -l "$REL" 2>&1 | grep -E "ic_launcher|logo_splash|Archive" || true
+          } > diagnostics.txt
+          cat diagnostics.txt
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" \
+            -f body="$(head -c 60000 diagnostics.txt)" > /dev/null || true
 
       - name: Collect artifacts
         run: |

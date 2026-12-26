@@ -92,6 +92,14 @@ android {
     }
 
     packaging {
+        jniLibs {
+            // TensorFlow Lite ships prebuilt .so files inside its AAR. Legacy
+            // packaging (extractNativeLibs=true) makes the installer extract
+            // them at install time, so the APK also installs on 16 KB
+            // page-size devices (Android 15+) regardless of how the .so
+            // files happen to be aligned inside the AAR.
+            useLegacyPackaging = true
+        }
         resources {
             excludes += setOf(
                 "/META-INF/{AL2.0,LGPL2.1}",

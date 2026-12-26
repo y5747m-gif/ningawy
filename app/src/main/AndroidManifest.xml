@@ -107,10 +107,13 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
+        <!-- BOOT_COMPLETED / MY_PACKAGE_REPLACED are protected broadcasts: only
+             the system can send them, so exported=true is both safe and the
+             reliable way to guarantee delivery across Android versions/OEMs. -->
         <receiver
             android:name=".services.protection_manager.BootReceiver"
             android:enabled="true"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
