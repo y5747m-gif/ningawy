@@ -103,6 +103,13 @@ jobs:
           REL=app/build/outputs/apk/release/app-release.apk
           ls -la "$REL"
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$REL" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|application-icon-|launchable-activity:)"
+          # 16 KB page-size compliance: native libs must be extracted at
+          # install time (legacy packaging) so misaligned prebuilt .so files
+          # cannot break installation on Android 15+ 16 KB devices.
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump xmltree "$REL" AndroidManifest.xml | grep -E "extractNativeLibs.*0xffffffff"
+          # Resource shrinking must not strip the brand assets.
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump resources "$REL" | grep -q "ic_launcher_foreground"
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump resources "$REL" | grep -q "logo_splash"
 
       - name: Collect artifacts
         run: |
